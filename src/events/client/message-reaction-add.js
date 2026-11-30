@@ -49,6 +49,7 @@ async function handlePatriotReaction(reaction, user) {
 // instead of being passed to everything but no real benefit right now
 const handlers = [
     pollMessageService.handleSingleChoice,
+    pollMessageService.handleHiddenVote,
     pollMessageService.handlePollReaction,
     handlePatriotReaction
 ];

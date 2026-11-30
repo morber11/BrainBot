@@ -8,4 +8,8 @@ async function markEnded(id) {
     return Poll.update({ ended: true }, { where: { id } });
 }
 
-module.exports = { createPoll, markEnded };
+async function saveVotes(id, votes) {
+    return Poll.update({ votes }, { where: { id } });
+}
+
+module.exports = { createPoll, markEnded, saveVotes };

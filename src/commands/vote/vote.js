@@ -84,13 +84,25 @@ module.exports = {
         const emojis = await pickEmojis(submission.guild, form.useServerEmojis);
         const options = form.labels.map((label, i) => ({ label, emoji: emojis[i] }));
 
-        const content = pollHelper.buildPollContent({
-            question: form.question,
-            options,
-            votes: options.map(() => []),
-            endsAt,
-            ended: false,
-        });
+        const emptyVotes = options.map(() => []);
+
+        let content;
+
+        if (form.showVotes) {
+            content = pollHelper.buildPollContent({
+                question: form.question,
+                options,
+                votes: emptyVotes,
+                endsAt,
+                ended: false,
+            });
+        } else {
+            content = pollHelper.buildHiddenPollContent({
+                question: form.question,
+                options,
+                endsAt,
+            });
+        }
 
         // the question and answers are user text, so @everyone or role mentions in them must not ping
         await submission.reply({ content, allowedMentions: { parse: [] } });
@@ -107,6 +119,8 @@ module.exports = {
             endsAt,
             notify: form.notify,
             singleChoice: form.singleChoice,
+            showVotes: form.showVotes,
+            votes: form.showVotes ? null : emptyVotes,
         });
 
         // short polls can end before the next expiry check runs

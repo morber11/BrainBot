@@ -46,6 +46,15 @@ const Poll = database.define('poll', {
         allowNull: false,
         defaultValue: false,
     },
+    showVotes: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
+    },
+    votes: {
+        type: Sequelize.JSON,
+        allowNull: true,
+    },
     ended: {
         type: Sequelize.BOOLEAN,
         allowNull: false,

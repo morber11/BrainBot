@@ -16,4 +16,8 @@ async function findPollsEndingBy(cutoff) {
     });
 }
 
-module.exports = { findActivePollByMessageId, findPollsEndingBy };
+async function findPollById(id) {
+    return Poll.findByPk(id);
+}
+
+module.exports = { findActivePollByMessageId, findPollsEndingBy, findPollById };
