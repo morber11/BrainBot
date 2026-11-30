@@ -19,6 +19,7 @@ const SINGLE_CHOICE = 'single';
 const SETTINGS_INPUT_ID = 'settings';
 const NOTIFY_SETTING = 'notify';
 const SERVER_EMOJIS_SETTING = 'server-emojis';
+const SHOW_VOTES_SETTING = 'show-votes';
 const MIN_ANSWERS = 2;
 const MAX_ANSWERS = CONSTANTS.POLL.EMOJIS.length;
 
@@ -67,6 +68,11 @@ function buildVoteForm(formId) {
                 .setLabel('Use server emojis')
                 .setDescription('Use custom emojis from this server')
                 .setValue(SERVER_EMOJIS_SETTING),
+            new CheckboxGroupOptionBuilder()
+                .setLabel('Show votes')
+                .setDescription('Show live results while the vote is open')
+                .setValue(SHOW_VOTES_SETTING)
+                .setDefault(true),
         );
 
     return new ModalBuilder()
@@ -108,6 +114,7 @@ function readVoteForm(fields) {
         singleChoice: fields.getRadioGroup(CHOICE_INPUT_ID) === SINGLE_CHOICE,
         notify: settings.includes(NOTIFY_SETTING),
         useServerEmojis: settings.includes(SERVER_EMOJIS_SETTING),
+        showVotes: settings.includes(SHOW_VOTES_SETTING),
     };
 }
 

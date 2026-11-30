@@ -46,14 +46,18 @@ describe('poll-message-service', () => {
                 { label: 'Tuesday', emoji: EMOJI_2 },
             ],
             endsAt: new Date('2026-10-16T12:00:00Z'),
+            showVotes: true,
         };
     }
 
     beforeEach(() => {
         clock = sinon.useFakeTimers();
 
-        pollQueryServiceStub = { findActivePollByMessageId: sinon.stub().resolves(null) };
-        pollCommandServiceStub = { markEnded: sinon.stub().resolves() };
+        pollQueryServiceStub = {
+            findActivePollByMessageId: sinon.stub().resolves(null),
+            findPollById: sinon.stub(),
+        };
+        pollCommandServiceStub = { markEnded: sinon.stub().resolves(), saveVotes: sinon.stub().resolves() };
         loggerStub = { error: sinon.stub(), warn: sinon.stub() };
 
         pollMessageService = proxyquire('../../../services/poll/poll-message-service.js', {
@@ -86,6 +90,22 @@ describe('poll-message-service', () => {
             pollQueryServiceStub.findActivePollByMessageId.withArgs('bot-reaction').resolves(createPoll('bot-reaction'));
 
             pollMessageService.handlePollReaction(createReaction(message), { id: BOT_ID });
+            await clock.tickAsync(DEBOUNCE);
+
+            expect(message.edit).not.to.have.been.called;
+        });
+
+        it('never edits the message of a hidden poll', async () => {
+            const message = createMessage('poll-hidden', {
+                [EMOJI_1]: usersOf(BOT_ID, 'u1'),
+                [EMOJI_2]: usersOf(BOT_ID),
+            });
+
+            pollQueryServiceStub.findActivePollByMessageId
+                .withArgs('poll-hidden')
+                .resolves({ ...createPoll('poll-hidden'), showVotes: false });
+
+            pollMessageService.handlePollReaction(createReaction(message), { id: 'u1' });
             await clock.tickAsync(DEBOUNCE);
 
             expect(message.edit).not.to.have.been.called;
@@ -224,6 +244,64 @@ describe('poll-message-service', () => {
             await clock.tickAsync(0);
 
             expect(reactions[EMOJI_1].users.remove).not.to.have.been.called;
+        });
+    });
+
+    describe('handleHiddenVote', () => {
+        function setUpPoll(messageId, overrides) {
+            const poll = { ...createPoll(messageId), showVotes: false, votes: [[], []], ...overrides };
+
+            pollQueryServiceStub.findActivePollByMessageId.withArgs(messageId).resolves(poll);
+            pollCommandServiceStub.saveVotes.callsFake(async (_id, votes) => {
+                poll.votes = votes;
+            });
+
+            return poll;
+        }
+
+        function createVoteReaction(message, emoji) {
+            return {
+                ...createReaction(message),
+                emoji: { id: null, name: emoji },
+                users: { remove: sinon.stub().resolves() },
+            };
+        }
+
+        it('keeps both votes when a voter picks two answers quickly on a multiple choice poll', async () => {
+            const poll = setUpPoll('hidden-1', { singleChoice: false });
+            const message = createMessage('hidden-1', {});
+            const first = createVoteReaction(message, EMOJI_1);
+            const second = createVoteReaction(message, EMOJI_2);
+
+            pollMessageService.handleHiddenVote(first, { id: 'u1' });
+            pollMessageService.handleHiddenVote(second, { id: 'u1' });
+            await clock.tickAsync(0);
+
+            expect(poll.votes).to.deep.equal([['u1'], ['u1']]);
+            expect(first.users.remove).to.have.been.calledWith('u1');
+            expect(second.users.remove).to.have.been.calledWith('u1');
+        });
+
+        it('keeps only the latest pick when a voter switches quickly on a single choice poll', async () => {
+            const poll = setUpPoll('hidden-2', { singleChoice: true });
+            const message = createMessage('hidden-2', {});
+
+            pollMessageService.handleHiddenVote(createVoteReaction(message, EMOJI_1), { id: 'u1' });
+            pollMessageService.handleHiddenVote(createVoteReaction(message, EMOJI_2), { id: 'u1' });
+            await clock.tickAsync(0);
+
+            expect(poll.votes).to.deep.equal([[], ['u1']]);
+        });
+
+        it('saves nothing and keeps the reaction on a visible poll', async () => {
+            setUpPoll('visible-1', { showVotes: true });
+            const message = createMessage('visible-1', {});
+            const reaction = createVoteReaction(message, EMOJI_1);
+
+            await pollMessageService.handleHiddenVote(reaction, { id: 'u1' });
+
+            expect(pollCommandServiceStub.saveVotes).not.to.have.been.called;
+            expect(reaction.users.remove).not.to.have.been.called;
         });
     });
 
@@ -397,6 +475,18 @@ describe('poll-message-service', () => {
             expect(channel.send).to.have.been.calledOnce;
             expect(channel.send.firstCall.args[0].content).not.to.include('<@');
             expect(pollCommandServiceStub.markEnded).to.have.been.calledOnceWith(1);
+        });
+
+        it('reveals the saved votes when a hidden poll ends', async () => {
+            const message = createMessage('poll-end', { [EMOJI_1]: usersOf(BOT_ID), [EMOJI_2]: usersOf(BOT_ID) });
+            const { client } = createClient(message);
+
+            pollQueryServiceStub.findPollById.withArgs(1).resolves({ votes: [['u1', 'u2'], []] });
+
+            await endNow(client, { ...endedPoll(), showVotes: false });
+
+            const lines = message.edit.firstCall.args[0].split('\n');
+            expect(lines.find(line => line.startsWith(EMOJI_1))).to.include('2 (100%)');
         });
 
         it('cancels a pending live refresh so it cannot overwrite the ended poll', async () => {

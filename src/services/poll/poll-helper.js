@@ -25,6 +25,13 @@ function buildPollContent({ question, options, votes, endsAt, ended }) {
     return `${POLL_ICON} **${question}**\n\n${buildChart(options, votes)}\n\n${footer}`;
 }
 
+function buildHiddenPollContent({ question, options, endsAt }) {
+    const answers = options.map(option => `${option.emoji} ${option.label}`).join('\n');
+    const endsLine = `Vote ends <t:${Math.floor(endsAt.getTime() / 1000)}:R>`;
+
+    return `${POLL_ICON} **${question}**\n\n${answers}\n\nVotes are hidden until the vote ends\n${endsLine}`;
+}
+
 function getParticipantIds(votes) {
     return Array.from(new Set(votes.flat()));
 }
@@ -79,6 +86,7 @@ function buildMentionMessages(userIds) {
 
 module.exports = {
     buildPollContent,
+    buildHiddenPollContent,
     getParticipantIds,
     buildResultsMessage,
     buildMentionMessages,

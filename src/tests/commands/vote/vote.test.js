@@ -13,7 +13,7 @@ describe('Vote command', () => {
     let mockMessage;
     let clock;
 
-    function submitForm(question, answers, { expiration = '', choice = 'multiple', settings = ['notify'] } = {}) {
+    function submitForm(question, answers, { expiration = '', choice = 'multiple', settings = ['notify', 'show-votes'] } = {}) {
         const getTextInputValue = sinon.stub();
         getTextInputValue.withArgs('question').returns(question);
         getTextInputValue.withArgs('answers').returns(answers);
@@ -103,6 +103,8 @@ describe('Vote command', () => {
             endsAt: new Date('2026-10-16T12:00:00Z'),
             notify: true,
             singleChoice: false,
+            showVotes: true,
+            votes: null,
         });
     });
 
@@ -115,11 +117,22 @@ describe('Vote command', () => {
     });
 
     it('saves the poll without notifications when the ping option is unticked', async () => {
-        submitForm('What day?', 'Monday\nTuesday', { settings: [] });
+        submitForm('What day?', 'Monday\nTuesday', { settings: ['show-votes'] });
 
         await voteCommand.execute(mockInteraction);
 
         expect(pollCommandServiceStub.createPoll.firstCall.args[0]).to.include({ notify: false });
+    });
+
+    it('saves a hidden vote poll without a chart when show votes is unticked', async () => {
+        submitForm('What day?', 'Monday\nTuesday', { settings: ['notify'] });
+
+        await voteCommand.execute(mockInteraction);
+
+        const savedPoll = pollCommandServiceStub.createPoll.firstCall.args[0];
+        expect(savedPoll).to.include({ showVotes: false });
+        expect(savedPoll.votes).to.deep.equal([[], []]);
+        expect(mockSubmission.reply.firstCall.args[0].content).not.to.include('░');
     });
 
     it('does not let mentions in the question or answers ping anyone when posting the poll', async () => {

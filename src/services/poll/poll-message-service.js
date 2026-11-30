@@ -8,6 +8,7 @@ const logger = require('../../utils/logger.js');
 const pendingRefreshes = new Map();
 const latestChoices = new Map();
 const scheduledEnds = new Set();
+const voteQueues = new Map();
 
 function getReactionKey(emoji) {
     return parseEmoji(emoji).id ?? emoji;
@@ -34,7 +35,7 @@ async function fetchVotes(message, options, botUserId) {
 async function refreshPollMessage(reactionMessage, botUserId) {
     const poll = await pollQueryService.findActivePollByMessageId(reactionMessage.id);
 
-    if (!poll) return;
+    if (!poll || !poll.showVotes) return;
 
     const message = reactionMessage.partial ? await reactionMessage.fetch() : reactionMessage;
     const votes = await fetchVotes(message, poll.options, botUserId);
@@ -51,7 +52,7 @@ async function refreshPollMessage(reactionMessage, botUserId) {
 async function removeOtherVotes(reactionMessage, userId) {
     const poll = await pollQueryService.findActivePollByMessageId(reactionMessage.id);
 
-    if (!poll?.singleChoice) {
+    if (!poll?.singleChoice || !poll.showVotes) {
         latestChoices.delete(reactionMessage.id);
         return;
     }
@@ -90,6 +91,54 @@ function handleSingleChoice(reaction, user) {
     });
 }
 
+async function recordHiddenVote(reaction, userId) {
+    const poll = await pollQueryService.findActivePollByMessageId(reaction.message.id);
+
+    if (!poll || poll.showVotes) return;
+
+    const emojiKey = reaction.emoji.id ?? reaction.emoji.name;
+    const optionIndex = poll.options.findIndex(option => getReactionKey(option.emoji) === emojiKey);
+
+    if (optionIndex === -1) return;
+
+    let votes = poll.votes;
+
+    if (poll.singleChoice) {
+        votes = votes.map(voters => voters.filter(id => id !== userId));
+    }
+
+    if (!votes[optionIndex].includes(userId)) {
+        votes = votes.map((voters, i) => (i === optionIndex ? [...voters, userId] : voters));
+    }
+
+    await pollCommandService.saveVotes(poll.id, votes);
+    await reaction.users.remove(userId);
+}
+
+async function recordAfter(previous, reaction, userId) {
+    await previous;
+
+    try {
+        await recordHiddenVote(reaction, userId);
+    } catch (err) {
+        logger.error('failed to record hidden vote', { messageId: reaction.message.id, err });
+    }
+}
+
+async function handleHiddenVote(reaction, user) {
+    if (user.id === reaction.client.user.id) return;
+
+    const messageId = reaction.message.id;
+    const current = recordAfter(voteQueues.get(messageId), reaction, user.id);
+    voteQueues.set(messageId, current);
+
+    await current;
+
+    if (voteQueues.get(messageId) === current) {
+        voteQueues.delete(messageId);
+    }
+}
+
 function handlePollReaction(reaction, user) {
     const botUserId = reaction.client.user.id;
 
@@ -120,7 +169,16 @@ async function endPoll(client, poll) {
 
     const channel = await client.channels.fetch(poll.channelId);
     const message = await channel.messages.fetch(poll.messageId);
-    const votes = await fetchVotes(message, poll.options, client.user.id);
+    let votes;
+
+    if (poll.showVotes) {
+        votes = await fetchVotes(message, poll.options, client.user.id);
+    } else {
+        // wait for votes still being saved, and reload because the poll passed in can be up to 5 minutes old
+        await voteQueues.get(poll.messageId);
+        const savedPoll = await pollQueryService.findPollById(poll.id);
+        votes = savedPoll.votes;
+    }
 
     await message.edit(pollHelper.buildPollContent({
         question: poll.question,
@@ -177,4 +235,4 @@ function schedulePollEnd(client, poll) {
     }, Math.max(delay, 0));
 }
 
-module.exports = { handlePollReaction, handleSingleChoice, schedulePollEnd };
+module.exports = { handlePollReaction, handleSingleChoice, handleHiddenVote, schedulePollEnd };
