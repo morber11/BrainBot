@@ -19,6 +19,11 @@ describe('reminder-helper', () => {
         expect(reminderHelper.parseDuration('', now)).to.be.null;
     });
 
+    it('returns null for a duration past the maximum date', () => {
+        const now = new Date('2026-05-19T00:00:00Z');
+        expect(reminderHelper.parseDuration('99999999999d', now)).to.be.null;
+    });
+
     it('parses ISO timestamps', () => {
         const iso = '2026-05-20T10:00:00Z';
         const result = reminderHelper.parseIso(iso);
