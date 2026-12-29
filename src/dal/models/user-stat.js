@@ -20,19 +20,8 @@ const UserStat = database.define('user_stat', {
         allowNull: false,
         defaultValue: 0,
     },
-    createdAt: {
-        allowNull: false,
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.NOW
-    },
-    updatedAt: {
-        allowNull: false,
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.NOW
-    },
 }, {
     tableName: 'user_stat',
-    timestamps: false,
 });
 
 module.exports = UserStat;

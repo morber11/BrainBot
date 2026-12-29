@@ -48,7 +48,6 @@ async function parseMentalDespairKeywords(message) {
             await memberService.update(member.id, {
                 name: message.author.username,
                 despairCount: updatedDespair.nextCount,
-                updatedAt: new Date(),
             });
         }
     }

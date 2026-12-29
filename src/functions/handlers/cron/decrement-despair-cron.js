@@ -22,7 +22,6 @@ const onTick = async () => {
 
             await memberService.update(id, {
                 despairCount: nextCount,
-                updatedAt: new Date(),
             });
         } catch (err) {
             logger.error('Failed to process member in decrement despair cron', { memberId: member.id, err });
