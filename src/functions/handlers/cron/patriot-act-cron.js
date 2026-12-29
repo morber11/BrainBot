@@ -40,27 +40,32 @@ async function salute(guild) {
 }
 
 const patriotAct = (client, tz, delayMs = CONSTANTS.CRON.PATRIOT_ACT_DELAY_PERIOD) => {
-    return new cron.CronJob(CONSTANTS.CRON.PATRIOT_ACT, async () => {
-        // start the response window first as we want to rack if ANYONE posts
-        // from 19:16 -> 19:17 instead of from the delay to 19:17+delay time
-        // disgusting double for loop so we set the window before the delay
-        for (const guild of client.guilds.cache.values()) {
-            responseWindowUtil.start(CONSTANTS.RESPONSE_WINDOW.SALUTE, guild.id, 60000); // one minute
-        }
-
-        // add a small delay so the bot doesn't automatically post it at the exact time - give people some time to react
-        if (delayMs > 0) {
-            await new Promise(resolve => setTimeout(resolve, delayMs));
-        }
-
-        for (const guild of client.guilds.cache.values()) {
-            try {
-                await salute(guild);
-            } catch (err) {
-                logger.error('failed to send salute', { guildId: guild.id, err });
+    return cron.CronJob.from({
+        cronTime: CONSTANTS.CRON.PATRIOT_ACT,
+        onTick: async () => {
+            // start the response window first as we want to rack if ANYONE posts
+            // from 19:16 -> 19:17 instead of from the delay to 19:17+delay time
+            // disgusting double for loop so we set the window before the delay
+            for (const guild of client.guilds.cache.values()) {
+                responseWindowUtil.start(CONSTANTS.RESPONSE_WINDOW.SALUTE, guild.id, 60000); // one minute
             }
-        }
-    }, null, false, tz);
+
+            // add a small delay so the bot doesn't automatically post it at the exact time - give people some time to react
+            if (delayMs > 0) {
+                await new Promise(resolve => setTimeout(resolve, delayMs));
+            }
+
+            for (const guild of client.guilds.cache.values()) {
+                try {
+                    await salute(guild);
+                } catch (err) {
+                    logger.error('failed to send salute', { guildId: guild.id, err });
+                }
+            }
+        },
+        start: false,
+        timeZone: tz,
+    });
 };
 
 module.exports = patriotAct;

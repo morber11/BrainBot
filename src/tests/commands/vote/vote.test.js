@@ -57,7 +57,7 @@ describe('Vote command', () => {
     }
 
     beforeEach(() => {
-        clock = sinon.useFakeTimers(new Date('2026-10-15T12:00:00Z'));
+        clock = sinon.useFakeTimers({ now: new Date('2026-10-15T12:00:00Z'), toFake: ['Date'] });
         fetchStub = sinon.stub(global, 'fetch');
 
         pollCommandServiceStub = {
