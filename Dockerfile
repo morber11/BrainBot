@@ -51,7 +51,7 @@ FROM node:22-bookworm-slim
 WORKDIR /app
 
 ARG TARGETARCH
-ARG YT_DLP_VERSION=2026.07.04
+ARG YT_DLP_VERSION=2026.12.12
 
 # Install runtime OS deps if needed
 RUN apt-get update \
@@ -60,8 +60,8 @@ RUN apt-get update \
     ca-certificates \
     curl \
   && case "$TARGETARCH" in \
-    amd64) YT_DLP_ASSET="yt-dlp_linux"; YT_DLP_SHA="6bbb3d314cde4febe36e5fa1d55462e29c974f63444e707871834f6d8cc210ae" ;; \
-    arm64) YT_DLP_ASSET="yt-dlp_linux_aarch64"; YT_DLP_SHA="b6ce97646773070d7a7ffd6bbbdcaecb47c48483909c54c915bf08a7a9b5e0b1" ;; \
+    amd64) YT_DLP_ASSET="yt-dlp_linux"; YT_DLP_SHA="57fb976d662123be366065e364f0f4a8924007c2988c7b1ca3b309201333cc7a" ;; \
+    arm64) YT_DLP_ASSET="yt-dlp_linux_aarch64"; YT_DLP_SHA="13bfe554bc33a4c476a57f95484ddc3003a67d57381002ce2193005b84cbb81a" ;; \
     *) echo "Unsupported Docker architecture: $TARGETARCH"; exit 1 ;; \
   esac \
   && curl -fsSL "https://github.com/yt-dlp/yt-dlp/releases/download/${YT_DLP_VERSION}/${YT_DLP_ASSET}" -o /usr/local/bin/yt-dlp \
