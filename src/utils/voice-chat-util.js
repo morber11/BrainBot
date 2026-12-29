@@ -269,5 +269,4 @@ module.exports = {
     stopAudioInVoiceChannel,
     clearAudioQueue,
     isValidAudioUrl,
-    cleanupVoiceConnection,
 };

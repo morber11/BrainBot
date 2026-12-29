@@ -103,7 +103,6 @@ function formatReminderTime(date) {
 module.exports = {
     parseDuration,
     parseIso,
-    getReminderTime,
     getContextualDefaultReminderTime,
     createReminderSchedule,
     formatReminderTime,

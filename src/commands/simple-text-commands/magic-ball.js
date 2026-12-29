@@ -19,7 +19,7 @@ module.exports = {
 
 		const response = [
 			'You have pondered the Magic 9-Ball for guidance',
-			`Your answer is: ${answer.response}.`,
+			`Your answer is: ${answer}.`,
 			`Your question was: "${question}"`,
 		].join('\n');
 

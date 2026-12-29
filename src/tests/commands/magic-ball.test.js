@@ -12,9 +12,9 @@ describe('Magic Ball Command', () => {
         constantsStub = {
             MAGIC_BALL: {
                 RESPONSES: [
-                    { response: 'Yes, definitely' },
-                    { response: 'Ask again later' },
-                    { response: 'No way' },
+                    'Yes, definitely',
+                    'Ask again later',
+                    'No way',
                 ],
             },
         };
