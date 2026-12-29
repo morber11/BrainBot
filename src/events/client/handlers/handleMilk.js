@@ -1,4 +1,3 @@
-const path = require('node:path');
 const pathUtility = require('../../../utils/path-util.js');
 const CONSTANTS = require('../../../utils/constants.js');
 const statService = require('../../../services/system-stat-command-service.js');
@@ -16,7 +15,7 @@ module.exports = async function handleMilk(message) {
             return;
         }
 
-        const audioPath = pathUtility.getMediaFilePath(path.join(__dirname, '..'), 'audio', 'milk03.mp3');
+        const audioPath = pathUtility.getMediaFilePath('audio', 'milk03.mp3');
 
         await statService.incrementSystemStat(CONSTANTS.STATS.MILK, CONSTANTS.STATS.MILK_FRIENDLY);
         await message.reply({ files: [audioPath] });

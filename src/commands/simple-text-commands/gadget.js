@@ -52,7 +52,7 @@ module.exports = {
         const messageText = `Go Go Gadget ${gadget}!`;
 
         const baseName = gadget.toLowerCase().replace(/\s+/g, '-');
-        const imgPath = pathUtility.getMediaFilePath(__dirname, 'images', `gadgets/${baseName}.jpg`);
+        const imgPath = pathUtility.getMediaFilePath('images', `gadgets/${baseName}.jpg`);
 
         try {
             await interaction.editReply({ content: messageText, files: [imgPath] });

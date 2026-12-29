@@ -1,4 +1,3 @@
-const path = require('node:path');
 const pathUtility = require('../../../utils/path-util.js');
 const mathUtil = require('../../../utils/math-util.js');
 const statService = require('../../../services/system-stat-command-service.js');
@@ -27,7 +26,7 @@ module.exports = async function handleBane(message) {
 
         lastBaneByGuild.set(guildKey, Date.now());
 
-        const imgPath = pathUtility.getMediaFilePath(path.join(__dirname, '..'), 'images', 'bane/bane.jpeg');
+        const imgPath = pathUtility.getMediaFilePath('images', 'bane/bane.jpeg');
 
         await statService.incrementSystemStat(CONSTANTS.STATS.BANE, CONSTANTS.STATS.BANE_FRIENDLY);
         await message.reply({ files: [imgPath] });

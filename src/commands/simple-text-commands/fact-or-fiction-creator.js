@@ -37,7 +37,6 @@ module.exports = {
         }
 
         const imgPath = pathUtility.getMediaFilePath(
-            __dirname,
             'images',
             outcome.value === CONSTANTS.FACT_OR_FICTION.VALUES.FACT ? 'fact/fact.gif' : 'fiction/fiction.gif',
         );

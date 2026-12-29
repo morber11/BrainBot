@@ -227,7 +227,7 @@ module.exports = {
         }
 
         const selected = stringUtility.selectRandomFromArray(choices);
-        const imgPath = pathUtility.getMediaFilePath(__dirname, 'images', `spookswisdom/${selected.file}`);
+        const imgPath = pathUtility.getMediaFilePath('images', `spookswisdom/${selected.file}`);
 
         const updated = lastSpooksByGuild.get(guildKey) || [];
         updated.push(selected.id);

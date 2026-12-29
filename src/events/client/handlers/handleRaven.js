@@ -1,4 +1,3 @@
-const path = require('node:path');
 const pathUtility = require('../../../utils/path-util.js');
 const stringUtility = require('../../../utils/string-util.js');
 const CONSTANTS = require('../../../utils/constants.js');
@@ -22,7 +21,7 @@ module.exports = async function handleRaven(message) {
 
         lastRavenByGuild.set(guildKey, selection);
 
-        const imgPath = pathUtility.getMediaFilePath(path.join(__dirname, '..'), 'images', selection);
+        const imgPath = pathUtility.getMediaFilePath('images', selection);
 
         await statService.incrementSystemStat(CONSTANTS.STATS.RAVEN, CONSTANTS.STATS.RAVEN_FRIENDLY);
         await message.reply({ files: [imgPath] });
