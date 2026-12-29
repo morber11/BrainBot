@@ -5,7 +5,9 @@ describe('Voice chat utility queue', () => {
     let joinVoiceChannel;
     let createAudioPlayer;
     let createYouTubeAudioStream;
+    let entersState;
     let voiceChatUtil;
+    let connections;
     let players;
     let processes;
 
@@ -25,9 +27,17 @@ describe('Voice chat utility queue', () => {
     }
 
     beforeEach(() => {
+        connections = [];
         players = [];
         processes = [];
-        joinVoiceChannel = sinon.stub().returns({ subscribe: sinon.stub(), destroy: sinon.stub() });
+        entersState = sinon.stub();
+        joinVoiceChannel = sinon.stub().callsFake(() => {
+            const connection = new EventEmitter();
+            connection.subscribe = sinon.stub();
+            connection.destroy = sinon.stub();
+            connections.push(connection);
+            return connection;
+        });
         createAudioPlayer = sinon.stub().callsFake(() => {
             const player = new EventEmitter();
             player.play = sinon.stub();
@@ -50,6 +60,7 @@ describe('Voice chat utility queue', () => {
                 joinVoiceChannel,
                 createAudioPlayer,
                 createAudioResource: sinon.stub().returns({}),
+                entersState,
                 AudioPlayerStatus: { Idle: 'idle', Playing: 'playing' },
                 StreamType: { WebmOpus: 'webm-opus' },
             },
@@ -113,6 +124,31 @@ describe('Voice chat utility queue', () => {
 
         expect(voiceChatUtil.stopAudioInVoiceChannel('guild')).to.equal(true);
         expect(createYouTubeAudioStream.secondCall).to.have.been.calledWith('https://youtu.be/two');
+    });
+
+    it('starts fresh on the next play after being disconnected from the channel', async () => {
+        const interaction = createInteraction('guild');
+        entersState.rejects(new Error('did not reconnect'));
+
+        await voiceChatUtil.playAudioInVoiceChannel(interaction, 'https://youtu.be/one');
+        connections[0].emit('disconnected');
+        await new Promise(resolve => setImmediate(resolve));
+
+        const playback = await voiceChatUtil.playAudioInVoiceChannel(interaction, 'https://youtu.be/two');
+
+        expect(connections[0].destroy).to.have.been.calledOnce;
+        expect(playback.queued).to.equal(false);
+    });
+
+    it('stays connected when it is moved to another channel', async () => {
+        const interaction = createInteraction('guild');
+        entersState.resolves();
+
+        await voiceChatUtil.playAudioInVoiceChannel(interaction, 'https://youtu.be/one');
+        connections[0].emit('disconnected');
+        await new Promise(resolve => setImmediate(resolve));
+
+        expect(connections[0].destroy).not.to.have.been.called;
     });
 
     it('clears pending tracks without stopping the current item', async () => {
