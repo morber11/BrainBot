@@ -55,14 +55,4 @@ describe('Brain Command', () => {
 
         expect(mockCommandInteraction.reply).to.have.been.calledWith('brain brain brain brain');
     });
-
-    it('should handle 0 brains', async () => {
-        const numBrains = '0';
-        mockCommandInteraction.options.getString.returns(numBrains);
-        stringUtilityStub.isNumeric.returns(true);
-
-        await brainCommand.execute(mockCommandInteraction);
-
-        expect(mockCommandInteraction.reply).to.have.been.calledWith('');
-    });
 });

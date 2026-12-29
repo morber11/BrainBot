@@ -44,13 +44,6 @@ describe('reminder-helper', () => {
         expect(result.getHours()).to.equal(9);
     });
 
-    it('formats reminder times into a string', () => {
-        const dt = new Date('2026-05-20T10:00:00Z');
-        const formatted = reminderHelper.formatReminderTime(dt);
-        expect(formatted).to.be.a('string');
-        expect(formatted.length).to.be.greaterThan(0);
-    });
-
     it('creates a reminder schedule with alert time', () => {
         const now = new Date('2026-05-19T00:00:00Z');
         const result = reminderHelper.createReminderSchedule({

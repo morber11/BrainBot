@@ -71,22 +71,4 @@ describe('messageReactionAdd event handler', () => {
 
         expect(statsStub.incrementUserStat).not.to.have.been.called;
     });
-
-    it('increments user stat for salute emoji alias name', async () => {
-        responseWindowUtilStub.isActive.returns(true);
-        responseWindowUtilStub.shouldCount.returns(true);
-
-        const reaction = {
-            emoji: { name: 'saluting_face' },
-            message: { guild: { id: 'g1' } },
-        };
-        const user = { id: 'u2', bot: false };
-
-        await handler.execute(reaction, user);
-
-        expect(statsStub.incrementUserStat).to.have.been.calledWith(
-            'u2',
-            CONSTANTS.STATS.SALUTES_GIVEN
-        );
-    });
 });

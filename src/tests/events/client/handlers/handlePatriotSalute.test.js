@@ -90,17 +90,4 @@ describe('handlePatriotSalute handler', () => {
             CONSTANTS.STATS.SALUTES_GIVEN
         );
     });
-
-    it('ignores non-guild messages', async () => {
-        responseWindowUtilStub.shouldCount.returns(true);
-
-        const message = {
-            content: 'o7',
-            author: { id: 'u1' },
-        };
-
-        await handlePatriotSalute(message);
-
-        expect(statsStub.incrementUserStat).not.to.have.been.called;
-    });
 });

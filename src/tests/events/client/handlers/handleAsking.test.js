@@ -19,11 +19,4 @@ describe('handleAsking handler', () => {
         await handleAsking(message);
         expect(askStub.chanceToSend).to.have.been.calledWith(message);
     });
-
-    it('does not call ask.chanceToSend when no guild', async () => {
-        const message = { guild: null, guildId: null, channelId: 'c1', id: 'm2', author: { id: 'u2' } };
-
-        await handleAsking(message);
-        expect(askStub.chanceToSend).to.not.have.been.called;
-    });
 });

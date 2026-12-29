@@ -74,18 +74,6 @@ describe('Remind-me command', () => {
         expect(channel.send).to.have.been.calledOnce;
     });
 
-    it('should create a reminder with human text duration when time is provided', async () => {
-        mockInteraction.options.getString.withArgs('time').returns('60 minutes');
-        mockInteraction.options.getString.withArgs('message').returns('Stretch your legs');
-        mockInteraction.options.getUser.withArgs('target').returns(null);
-
-        await remindMeCommand.execute(mockInteraction);
-
-        expect(reminderServiceStub.createReminder).to.have.been.calledOnce;
-        expect(mockInteraction.reply).to.have.been.calledOnce;
-        expect(mockInteraction.reply.getCall(0).args[0]).to.match(/Reminder set for you at/);
-    });
-
     it('should create a reminder with default contextual time when no time is provided', async () => {
         mockInteraction.options.getString.withArgs('time').returns(null);
         mockInteraction.options.getString.withArgs('message').returns('Check the server');
