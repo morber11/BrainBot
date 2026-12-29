@@ -51,4 +51,15 @@ describe('ask-response-service', () => {
 
         expect(result).to.deep.equal({ replyText: "i didn't ask want tacos" });
     });
+
+    it('splits the rare responses between both when a long message starts with I', () => {
+        const remainder = ' want to tell everyone about the very long day that was had at the office';
+        const content = `I really${remainder}`;
+
+        const getReply = roll => askResponseService.evaluateAskResponse({ content, roll }).replyText;
+
+        expect(getReply(79)).to.equal("i didn't ask");
+        expect(getReply(80)).to.equal("that's a lot of words to not ask");
+        expect(getReply(90)).to.equal(`i didn't ask${remainder}`);
+    });
 });
