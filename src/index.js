@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const { BOT_TOKEN } = process.env;
 const { Client, Collection, GatewayIntentBits, ActivityType, Partials, Events } = require('discord.js');
 const fs = require('node:fs');

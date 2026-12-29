@@ -24,7 +24,7 @@
         "@discordjs/voice": "^0.19.2",
         "cron": "^5.0.1",
         "discord.js": "^14.29.0",
-        "dotenv": "^8.6.0",
+        "dotenv": "^18.0.10",
         "sequelize": "^6.37.8",
         "sqlite3": "^6.0.1"
     },
