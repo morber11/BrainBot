@@ -52,6 +52,8 @@ const CONSTANTS = {
         MAX_QUESTION_LENGTH: 256,
         MAX_ANSWER_LENGTH: 100,
         FORM_TIMEOUT_MS: 10 * 60 * 1000,
+        IMAGE_TYPES: ["image/png", "image/jpeg", "image/gif", "image/webp"],
+        MAX_IMAGE_BYTES: 10 * 1024 * 1024,
         // matches CRON.POLL_EXPIRY so every poll gets a timer before it is due
         EXPIRY_LOOKAHEAD_MS: 5 * 60 * 1000,
         EMOJIS: [

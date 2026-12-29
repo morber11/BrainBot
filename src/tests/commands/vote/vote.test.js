@@ -4,6 +4,8 @@ const { MessageFlags, Collection } = require('discord.js');
 const CONSTANTS = require('../../../utils/constants.js');
 
 describe('Vote command', () => {
+    const PNG_DATA = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+
     let pollCommandServiceStub;
     let pollMessageServiceStub;
     let pollEmojiServiceStub;
@@ -12,6 +14,7 @@ describe('Vote command', () => {
     let mockSubmission;
     let mockMessage;
     let clock;
+    let fetchStub;
 
     function submitForm(question, answers, { expiration = '', choice = 'multiple', settings = ['notify', 'show-votes'] } = {}) {
         const getTextInputValue = sinon.stub();
@@ -40,12 +43,22 @@ describe('Vote command', () => {
         mockSubmission.guild = { id: 'guild-1', emojis: { fetch: sinon.stub().resolves(collection) } };
     }
 
+    function attachImage({ contentType = 'image/png', size = 1000, data = PNG_DATA } = {}) {
+        mockInteraction.options.getAttachment.withArgs('image').returns({
+            url: 'https://cdn.discordapp.com/cat.png',
+            contentType,
+            size,
+        });
+        fetchStub.resolves(new Response(data));
+    }
+
     function savedEmojis() {
         return pollCommandServiceStub.createPoll.firstCall.args[0].options.map(option => option.emoji);
     }
 
     beforeEach(() => {
         clock = sinon.useFakeTimers(new Date('2026-10-15T12:00:00Z'));
+        fetchStub = sinon.stub(global, 'fetch');
 
         pollCommandServiceStub = {
             createPoll: sinon.stub().resolves({ id: 1 }),
@@ -68,6 +81,8 @@ describe('Vote command', () => {
         mockSubmission = {
             reply: sinon.stub().resolves(),
             fetchReply: sinon.stub().resolves(mockMessage),
+            editReply: sinon.stub().resolves(),
+            followUp: sinon.stub().resolves(),
             user: { id: 'creator-1' },
             channelId: 'channel-1',
             guildId: 'guild-1',
@@ -75,6 +90,8 @@ describe('Vote command', () => {
 
         mockInteraction = {
             id: 'interaction-1',
+            options: { getAttachment: sinon.stub().returns(null) },
+            reply: sinon.stub().resolves(),
             showModal: sinon.stub().resolves(),
             awaitModalSubmit: sinon.stub().resolves(mockSubmission),
         };
@@ -82,6 +99,7 @@ describe('Vote command', () => {
 
     afterEach(() => {
         clock.restore();
+        fetchStub.restore();
     });
 
     it('saves one answer per non-blank line with emojis in order', async () => {
@@ -158,6 +176,57 @@ describe('Vote command', () => {
 
         expect(new Set(savedEmojis()).size).to.equal(15);
     });
+
+    it('adds the attached image to the poll', async () => {
+        submitForm('Which cat?', 'Left\nRight');
+        attachImage();
+
+        await voteCommand.execute(mockInteraction);
+
+        expect(mockSubmission.editReply).to.have.been.calledOnceWith({
+            files: [{ attachment: PNG_DATA, name: 'poll.png' }],
+        });
+    });
+
+    it('does not post a file that only claims to be an image', async () => {
+        submitForm('Which cat?', 'Left\nRight');
+        attachImage({ data: 'MZ this is a program' });
+
+        await voteCommand.execute(mockInteraction);
+
+        expect(mockSubmission.editReply).not.to.have.been.called;
+        expect(mockSubmission.followUp.firstCall.args[0]).to.have.property('flags', MessageFlags.Ephemeral);
+    });
+
+    it('still starts the poll when the image fails to upload', async () => {
+        submitForm('Which cat?', 'Left\nRight');
+        attachImage();
+        mockSubmission.editReply.rejects(new Error('upload failed'));
+
+        await voteCommand.execute(mockInteraction).catch(() => { });
+
+        expect(pollCommandServiceStub.createPoll).to.have.been.calledOnce;
+        expect(pollMessageServiceStub.schedulePollEnd).to.have.been.calledOnce;
+        expect(mockMessage.react).to.have.been.calledTwice;
+    });
+
+    const invalidImages = {
+        'is not an image': { contentType: 'application/pdf' },
+        'is an svg': { contentType: 'image/svg+xml' },
+        'is too big': { size: CONSTANTS.POLL.MAX_IMAGE_BYTES + 1 },
+    };
+
+    for (const [description, image] of Object.entries(invalidImages)) {
+        it(`rejects an attachment that ${description} without downloading it`, async () => {
+            attachImage(image);
+
+            await voteCommand.execute(mockInteraction);
+
+            expect(mockInteraction.reply.firstCall.args[0]).to.have.property('flags', MessageFlags.Ephemeral);
+            expect(mockInteraction.showModal).not.to.have.been.called;
+            expect(fetchStub).not.to.have.been.called;
+        });
+    }
 
     const invalidAnswers = {
         'only one answer': 'Monday',

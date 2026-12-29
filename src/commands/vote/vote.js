@@ -6,6 +6,7 @@ const pollHelper = require('../../services/poll/poll-helper.js');
 const pollMessageService = require('../../services/poll/poll-message-service.js');
 const reminderHelper = require('../../services/reminder-helper.js');
 const CONSTANTS = require('../../utils/constants.js');
+const imageUtil = require('../../utils/image-util.js');
 
 function getEndsAt(expiresIn, now) {
     if (!expiresIn) {
@@ -29,7 +30,7 @@ async function pickEmojis(guild, useServerEmojis) {
     const configured = configuredIds.map(id => usable.get(id)).filter(Boolean);
 
     const others = usable.filter(emoji => !configuredIds.includes(emoji.id)).random(usable.size);
-    
+
     const serverEmojis = configured.concat(others).map(emoji => emoji.toString());
 
     return CONSTANTS.POLL.EMOJIS.map((defaultEmoji, i) => serverEmojis[i] ?? defaultEmoji);
@@ -51,12 +52,51 @@ function fitsInMessage(question, options) {
     return longestMessage.length <= CONSTANTS.POLL.MESSAGE_CHAR_LIMIT;
 }
 
+function isAllowedImage(image) {
+    return CONSTANTS.POLL.IMAGE_TYPES.includes(image.contentType)
+        && image.size <= CONSTANTS.POLL.MAX_IMAGE_BYTES;
+}
+
+async function addImage(submission, image) {
+    const response = await fetch(image.url);
+    const data = Buffer.from(await response.arrayBuffer());
+
+    // the content type can be faked, so check what the file really is
+    const extension = imageUtil.getImageExtension(data);
+
+    if (!extension) {
+        await submission.followUp({
+            content: 'That file is not a valid image, proceeding without one',
+            flags: MessageFlags.Ephemeral,
+        });
+        return;
+    }
+
+    await submission.editReply({
+        files: [{ attachment: data, name: `poll.${extension}` }],
+    });
+}
+
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('vote')
         .setDescription('Start a poll')
-        .setContexts(InteractionContextType.Guild),
+        .setContexts(InteractionContextType.Guild)
+        .addAttachmentOption(option => option
+            .setName('image')
+            .setDescription('Image to show with the poll')
+            .setRequired(false)),
     async execute(interaction) {
+        const image = interaction.options.getAttachment('image');
+
+        if (image && !isAllowedImage(image)) {
+            await interaction.reply({
+                content: 'Please attach a PNG, JPEG, GIF or WebP image up to 10 MB',
+                flags: MessageFlags.Ephemeral,
+            });
+            return;
+        }
+
         const formId = `vote-${interaction.id}`;
 
         await interaction.showModal(voteForm.buildVoteForm(formId));
@@ -146,6 +186,11 @@ module.exports = {
 
         for (const option of options) {
             await message.react(option.emoji);
+        }
+
+        // added last so a bad file or failed upload still leaves a working poll
+        if (image) {
+            await addImage(submission, image);
         }
     },
 };
