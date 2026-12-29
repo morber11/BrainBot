@@ -49,7 +49,6 @@ describe('Fact or Fictionator Command', () => {
         };
         constantsStub.STATS = {
             FACT_OR_FICTION: 'fact_or_fiction',
-            FACT_OR_FICTION_FRIENDLY: 'figured it out',
         };
     });
 
@@ -90,8 +89,7 @@ describe('Fact or Fictionator Command', () => {
 
         expect(userStatServiceStub.incrementUserStat).to.have.been.calledWith(
             'user-1',
-            constantsStub.STATS.FACT_OR_FICTION,
-            constantsStub.STATS.FACT_OR_FICTION_FRIENDLY
+            constantsStub.STATS.FACT_OR_FICTION
         );
     });
 

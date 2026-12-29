@@ -18,11 +18,11 @@ describe('system-stat-command-service', () => {
         const statRow = { id: 5 };
         StatStub.findOrCreate.resolves([statRow, true]);
 
-        const res = await statCommandService.incrementSystemStat('test_stat', 'friendly', 5);
+        const res = await statCommandService.incrementSystemStat('test_stat', 5);
 
         expect(StatStub.findOrCreate).to.have.been.calledWith({
             where: { stat: 'test_stat' },
-            defaults: { count: 0, friendly_name: 'friendly', sort_order: 5 },
+            defaults: { count: 0, sort_order: 5 },
         });
         expect(StatStub.increment).to.have.been.calledWith('count', { where: { id: 5 } });
         expect(res).to.equal(statRow);

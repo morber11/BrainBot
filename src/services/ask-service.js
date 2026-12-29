@@ -41,7 +41,7 @@ async function chanceToSend(messageOrInteraction) {
     }
 
     try {
-        await statService.incrementSystemStat(CONSTANTS.STATS.DIDNT_ASK, CONSTANTS.STATS.DIDNT_ASK_FRIENDLY, 1);
+        await statService.incrementSystemStat(CONSTANTS.STATS.DIDNT_ASK, 1);
 
         const text = getAskText(messageOrInteraction);
         if (!text) {
@@ -59,7 +59,7 @@ async function chanceToSend(messageOrInteraction) {
 
 async function forceSend(messageOrInteraction) {
     try {
-        await statService.incrementSystemStat(CONSTANTS.STATS.DIDNT_ASK, CONSTANTS.STATS.DIDNT_ASK_FRIENDLY, 1);
+        await statService.incrementSystemStat(CONSTANTS.STATS.DIDNT_ASK, 1);
 
         const text = getAskText(messageOrInteraction);
         await messageOrInteraction.reply(text);

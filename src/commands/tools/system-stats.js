@@ -15,11 +15,11 @@ module.exports = {
         }
 
         const entries = rows.map(r => ({
-            label: r.friendly_name || r.stat,
+            label: CONSTANTS.STAT_NAMES[r.stat] ?? r.stat,
             value: String(r.count),
         }));
 
-        entries.unshift({ label: CONSTANTS.STATS.ASK_FRIENDLY, value: '0' });
+        entries.unshift({ label: 'times i asked', value: '0' });
 
         const table = statsUtil.generateStatsTable(entries);
         await interaction.reply(`\`\`\`\n${table}\`\`\``);

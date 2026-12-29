@@ -7,7 +7,7 @@ module.exports = async function handleBasicReactResponse(message) {
     // any "brain" that isn't part of "brainbot"
     if (/brain(?!bot)/.test(msgContent)) {
         await message.react(CONSTANTS.EMOJI.BRAIN);
-        await statService.incrementSystemStat(CONSTANTS.STATS.BRAIN, CONSTANTS.STATS.BRAIN_FRIENDLY);
+        await statService.incrementSystemStat(CONSTANTS.STATS.BRAIN);
     }
 
     if (msgContent.includes(CONSTANTS.EMOJI.BRAIN)) {
@@ -16,7 +16,7 @@ module.exports = async function handleBasicReactResponse(message) {
         await message.react(CONSTANTS.EMOJI.REGIONAL_SIGN_A);
         await message.react(CONSTANTS.EMOJI.REGIONAL_SIGN_I);
         await message.react(CONSTANTS.EMOJI.REGIONAL_SIGN_N);
-        await statService.incrementSystemStat(CONSTANTS.STATS.BRAIN, CONSTANTS.STATS.BRAIN_FRIENDLY);
+        await statService.incrementSystemStat(CONSTANTS.STATS.BRAIN);
     }
 
     if (/^um+\b/.test(msgContent)) {

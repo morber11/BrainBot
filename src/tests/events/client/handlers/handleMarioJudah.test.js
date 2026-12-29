@@ -23,7 +23,7 @@ describe('handleMarioJudah handler', () => {
 
         await handleMarioJudah(message);
 
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.MARIO_JUDAH_MISS_THE_RAGE, CONSTANTS.STATS.MARIO_JUDAH_MISS_THE_RAGE_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.MARIO_JUDAH_MISS_THE_RAGE);
         expect(message.reply).to.have.been.calledWith('i miss the rage');
     });
 

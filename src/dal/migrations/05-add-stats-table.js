@@ -8,8 +8,8 @@ async function Up() {
 
     if (rows.length === 0) {
         await database.query(
-            "INSERT INTO stats (stat, count, friendly_name, createdAt, updatedAt) VALUES (?, 0, ?, datetime('now'), datetime('now'));",
-            { replacements: [CONSTANTS.STATS.PATRIOT_ACT, "times i've saluted"] },
+            "INSERT INTO stats (stat, count, createdAt, updatedAt) VALUES (?, 0, datetime('now'), datetime('now'));",
+            { replacements: [CONSTANTS.STATS.PATRIOT_ACT] },
         );
     }
 }

@@ -26,6 +26,6 @@ module.exports = async function handleBane(message) {
 
     const imgPath = pathUtility.getMediaFilePath('images', 'bane/bane.jpeg');
 
-    await statService.incrementSystemStat(CONSTANTS.STATS.BANE, CONSTANTS.STATS.BANE_FRIENDLY);
+    await statService.incrementSystemStat(CONSTANTS.STATS.BANE);
     await message.reply({ files: [imgPath] });
 }

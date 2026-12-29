@@ -26,6 +26,6 @@ module.exports = async function handleMarioJudah(message) {
 
     lastMissTheRageByGuild.set(guildKey, Date.now());
 
-    await statService.incrementSystemStat(CONSTANTS.STATS.MARIO_JUDAH_MISS_THE_RAGE, CONSTANTS.STATS.MARIO_JUDAH_MISS_THE_RAGE_FRIENDLY);
+    await statService.incrementSystemStat(CONSTANTS.STATS.MARIO_JUDAH_MISS_THE_RAGE);
     await message.reply('i miss the rage');
 }

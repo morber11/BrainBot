@@ -22,7 +22,7 @@ describe('handleRaven handler', () => {
 
         await handleRaven(message);
 
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.RAVEN, CONSTANTS.STATS.RAVEN_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.RAVEN);
         expect(message.reply).to.have.been.calledWith({ files: ['fake/path/raven-1.gif'] });
     });
 });

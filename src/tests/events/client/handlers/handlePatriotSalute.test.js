@@ -36,8 +36,7 @@ describe('handlePatriotSalute handler', () => {
         expect(responseWindowUtilStub.shouldCount).to.have.been.calledWith(CONSTANTS.RESPONSE_WINDOW.SALUTE, 'g1', 'u1');
         expect(statsStub.incrementUserStat).to.have.been.calledWith(
             'u1',
-            CONSTANTS.STATS.SALUTES_GIVEN,
-            CONSTANTS.STATS.SALUTES_GIVEN_FRIENDLY
+            CONSTANTS.STATS.SALUTES_GIVEN
         );
     });
 
@@ -70,8 +69,7 @@ describe('handlePatriotSalute handler', () => {
 
         expect(statsStub.incrementUserStat).to.have.been.calledWith(
             'u1',
-            CONSTANTS.STATS.SALUTES_GIVEN,
-            CONSTANTS.STATS.SALUTES_GIVEN_FRIENDLY
+            CONSTANTS.STATS.SALUTES_GIVEN
         );
     });
 
@@ -89,8 +87,7 @@ describe('handlePatriotSalute handler', () => {
 
         expect(statsStub.incrementUserStat).to.have.been.calledWith(
             'u1',
-            CONSTANTS.STATS.SALUTES_GIVEN,
-            CONSTANTS.STATS.SALUTES_GIVEN_FRIENDLY
+            CONSTANTS.STATS.SALUTES_GIVEN
         );
     });
 

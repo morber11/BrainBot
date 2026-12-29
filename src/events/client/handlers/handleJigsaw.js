@@ -8,6 +8,6 @@ module.exports = async function handleJigsaw(message) {
 
     const imgPath = pathUtility.getMediaFilePath('images', 'jigsaw/jigsaw.jpg');
 
-    await statService.incrementSystemStat(CONSTANTS.STATS.JIGSAW, CONSTANTS.STATS.JIGSAW_FRIENDLY);
+    await statService.incrementSystemStat(CONSTANTS.STATS.JIGSAW);
     await message.reply({ files: [imgPath] });
 }

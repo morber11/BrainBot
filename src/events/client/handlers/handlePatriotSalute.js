@@ -27,7 +27,6 @@ module.exports = async function handlePatriotSalute(message) {
 
     await userStatCommandService.incrementUserStat(
         message.author.id,
-        CONSTANTS.STATS.SALUTES_GIVEN,
-        CONSTANTS.STATS.SALUTES_GIVEN_FRIENDLY
+        CONSTANTS.STATS.SALUTES_GIVEN
     );
 };

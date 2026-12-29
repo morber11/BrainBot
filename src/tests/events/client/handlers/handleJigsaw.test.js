@@ -22,7 +22,7 @@ describe('handleJigsaw handler', () => {
 
         await handleJigsaw(message);
 
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.JIGSAW, CONSTANTS.STATS.JIGSAW_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.JIGSAW);
         expect(message.reply).to.have.been.calledWith({ files: ['fake/path/jigsaw.jpg'] });
     });
 });

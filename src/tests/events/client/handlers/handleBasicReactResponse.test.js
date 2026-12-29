@@ -21,7 +21,7 @@ describe('handleBasicReactResponse handler', () => {
         await handleBasicReactResponse(message);
 
         expect(message.react).to.have.been.calledWith(CONSTANTS.EMOJI.BRAIN);
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BRAIN, CONSTANTS.STATS.BRAIN_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BRAIN);
     });
 
     it('does not react with brain when "brain" only appears as "brainbot"', async () => {
@@ -65,7 +65,7 @@ describe('handleBasicReactResponse handler', () => {
 
         expect(message.react).to.have.been.calledWith(CONSTANTS.EMOJI.REGIONAL_SIGN_B);
         expect(message.react).to.have.been.calledWith(CONSTANTS.EMOJI.REGIONAL_SIGN_R);
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BRAIN, CONSTANTS.STATS.BRAIN_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BRAIN);
     });
 
     it('reacts with thinking emoji when text starts with umm', async () => {

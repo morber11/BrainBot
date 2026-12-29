@@ -15,11 +15,6 @@ const UserStat = database.define('user_stat', {
         type: Sequelize.STRING,
         allowNull: false,
     },
-    user_friendly_name: {
-        type: Sequelize.STRING,
-        allowNull: true,
-        defaultValue: ''
-    },
     count: {
         type: Sequelize.INTEGER,
         allowNull: false,

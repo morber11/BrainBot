@@ -1,17 +1,12 @@
 const UserStat = require('../dal/models/user-stat.js');
 const logger = require('../utils/logger.js');
 
-async function incrementUserStat(userId, statKey, friendlyName = null) {
+async function incrementUserStat(userId, statKey) {
     try {
-        const [row, created] = await UserStat.findOrCreate({
+        const [row] = await UserStat.findOrCreate({
             where: { userId, stat: statKey },
-            defaults: { count: 0, user_friendly_name: friendlyName || '' },
+            defaults: { count: 0 },
         });
-
-        if (!created && friendlyName && row.user_friendly_name !== friendlyName) {
-            await UserStat.update({ user_friendly_name: friendlyName }, { where: { id: row.id } });
-            row.user_friendly_name = friendlyName;
-        }
 
         await UserStat.increment('count', { where: { id: row.id } });
 

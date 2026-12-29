@@ -26,7 +26,7 @@ describe('handleBane handler', () => {
 
         await handleBane(message);
 
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BANE, CONSTANTS.STATS.BANE_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BANE);
         expect(message.reply).to.have.been.calledWith({ files: ['fake/path/bane.jpeg'] });
     });
 

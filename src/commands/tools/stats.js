@@ -11,7 +11,7 @@ module.exports = {
     async execute(interaction) {
         const userId = interaction.user.id;
 
-        await userStatCommandService.incrementUserStat(userId, CONSTANTS.STATS.USER_STATS, CONSTANTS.STATS.USER_STATS_FRIENDLY);
+        await userStatCommandService.incrementUserStat(userId, CONSTANTS.STATS.USER_STATS);
 
         const rows = await userStatQuery.findAll(userId, [['count', 'DESC']]);
 
@@ -20,7 +20,7 @@ module.exports = {
         }
 
         const entries = rows.map(r => ({
-            label: r.user_friendly_name || r.stat,
+            label: CONSTANTS.STAT_NAMES[r.stat] ?? r.stat,
             value: String(r.count),
         }));
 

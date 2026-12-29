@@ -21,6 +21,6 @@ module.exports = async function handleRaven(message) {
 
     const imgPath = pathUtility.getMediaFilePath('images', selection);
 
-    await statService.incrementSystemStat(CONSTANTS.STATS.RAVEN, CONSTANTS.STATS.RAVEN_FRIENDLY);
+    await statService.incrementSystemStat(CONSTANTS.STATS.RAVEN);
     await message.reply({ files: [imgPath] });
 }

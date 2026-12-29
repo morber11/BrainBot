@@ -55,6 +55,6 @@ module.exports = {
         });
 
         const userId = interaction.user.id;
-        await userStatCommandService.incrementUserStat(userId, CONSTANTS.STATS.FACT_OR_FICTION, CONSTANTS.STATS.FACT_OR_FICTION_FRIENDLY);
+        await userStatCommandService.incrementUserStat(userId, CONSTANTS.STATS.FACT_OR_FICTION);
     }
 };

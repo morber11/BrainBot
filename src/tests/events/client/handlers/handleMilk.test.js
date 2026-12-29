@@ -22,7 +22,7 @@ describe('handleMilk handler', () => {
 
         await handleMilk(message);
 
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.MILK, CONSTANTS.STATS.MILK_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.MILK);
         expect(message.reply).to.have.been.calledWith({ files: ['fake/path/milk03.mp3'] });
     });
 
@@ -31,7 +31,7 @@ describe('handleMilk handler', () => {
 
         await handleMilk(message);
 
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.MILK, CONSTANTS.STATS.MILK_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.MILK);
         expect(message.reply).to.have.been.calledWith({ files: ['fake/path/milk03.mp3'] });
     });
 

@@ -15,6 +15,6 @@ module.exports = async function handleMilk(message) {
 
     const audioPath = pathUtility.getMediaFilePath('audio', 'milk03.mp3');
 
-    await statService.incrementSystemStat(CONSTANTS.STATS.MILK, CONSTANTS.STATS.MILK_FRIENDLY);
+    await statService.incrementSystemStat(CONSTANTS.STATS.MILK);
     await message.reply({ files: [audioPath] });
 }

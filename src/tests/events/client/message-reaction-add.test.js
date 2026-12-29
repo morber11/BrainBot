@@ -39,8 +39,7 @@ describe('messageReactionAdd event handler', () => {
 
         expect(statsStub.incrementUserStat).to.have.been.calledWith(
             'u1',
-            CONSTANTS.STATS.SALUTES_GIVEN,
-            CONSTANTS.STATS.SALUTES_GIVEN_FRIENDLY
+            CONSTANTS.STATS.SALUTES_GIVEN
         );
     });
 
@@ -87,8 +86,7 @@ describe('messageReactionAdd event handler', () => {
 
         expect(statsStub.incrementUserStat).to.have.been.calledWith(
             'u2',
-            CONSTANTS.STATS.SALUTES_GIVEN,
-            CONSTANTS.STATS.SALUTES_GIVEN_FRIENDLY
+            CONSTANTS.STATS.SALUTES_GIVEN
         );
     });
 });
