@@ -14,7 +14,7 @@ describe('poll-message-service', () => {
     let pollMessageService;
     let clock;
 
-    function usersOf(...ids) {
+    function usersOf(ids) {
         return {
             users: {
                 fetch: sinon.stub().resolves(new Collection(ids.map(id => [id, { id }]))),
@@ -83,8 +83,8 @@ describe('poll-message-service', () => {
 
         it('does not refresh the chart for the bot adding its own reactions', async () => {
             const message = createMessage('bot-reaction', {
-                [EMOJI_1]: usersOf(BOT_ID),
-                [EMOJI_2]: usersOf(BOT_ID),
+                [EMOJI_1]: usersOf([BOT_ID]),
+                [EMOJI_2]: usersOf([BOT_ID]),
             });
 
             pollQueryServiceStub.findActivePollByMessageId.withArgs('bot-reaction').resolves(createPoll('bot-reaction'));
@@ -97,13 +97,13 @@ describe('poll-message-service', () => {
 
         it('never edits the message of a hidden poll', async () => {
             const message = createMessage('poll-hidden', {
-                [EMOJI_1]: usersOf(BOT_ID, 'u1'),
-                [EMOJI_2]: usersOf(BOT_ID),
+                [EMOJI_1]: usersOf([BOT_ID, 'u1']),
+                [EMOJI_2]: usersOf([BOT_ID]),
             });
 
-            pollQueryServiceStub.findActivePollByMessageId
-                .withArgs('poll-hidden')
-                .resolves({ ...createPoll('poll-hidden'), showVotes: false });
+            const poll = createPoll('poll-hidden');
+            poll.showVotes = false;
+            pollQueryServiceStub.findActivePollByMessageId.withArgs('poll-hidden').resolves(poll);
 
             pollMessageService.handlePollReaction(createReaction(message), { id: 'u1' });
             await clock.tickAsync(DEBOUNCE);
@@ -113,8 +113,8 @@ describe('poll-message-service', () => {
 
         it('updates the chart with votes that exclude the bot', async () => {
             const message = createMessage('poll-1', {
-                [EMOJI_1]: usersOf(BOT_ID, 'u1', 'u2'),
-                [EMOJI_2]: usersOf(BOT_ID),
+                [EMOJI_1]: usersOf([BOT_ID, 'u1', 'u2']),
+                [EMOJI_2]: usersOf([BOT_ID]),
             });
 
             pollQueryServiceStub.findActivePollByMessageId.withArgs('poll-1').resolves(createPoll('poll-1'));
@@ -132,8 +132,8 @@ describe('poll-message-service', () => {
         it('counts votes on custom server emojis', async () => {
             const customEmoji = '<:party:123456789012345678>';
             const message = createMessage('poll-custom', {
-                '123456789012345678': usersOf(BOT_ID, 'u1'),
-                [EMOJI_2]: usersOf(BOT_ID),
+                '123456789012345678': usersOf([BOT_ID, 'u1']),
+                [EMOJI_2]: usersOf([BOT_ID]),
             });
 
             const poll = createPoll('poll-custom');
@@ -149,8 +149,8 @@ describe('poll-message-service', () => {
 
         it('edits once after a burst of reactions settles', async () => {
             const message = createMessage('poll-2', {
-                [EMOJI_1]: usersOf(BOT_ID, 'u1'),
-                [EMOJI_2]: usersOf(BOT_ID, 'u2', 'u3'),
+                [EMOJI_1]: usersOf([BOT_ID, 'u1']),
+                [EMOJI_2]: usersOf([BOT_ID, 'u2', 'u3']),
             });
 
             pollQueryServiceStub.findActivePollByMessageId.withArgs('poll-2').resolves(createPoll('poll-2'));
@@ -187,21 +187,22 @@ describe('poll-message-service', () => {
 
     describe('handleSingleChoice', () => {
         function voteFor(message, emoji, userId) {
-            const reaction = { ...createReaction(message), emoji: { id: null, name: emoji } };
+            const reaction = createReaction(message);
+            reaction.emoji = { id: null, name: emoji };
 
             pollMessageService.handleSingleChoice(reaction, { id: userId });
         }
 
         function setUpPoll(messageId, singleChoice) {
             const reactions = {
-                [EMOJI_1]: usersOf(BOT_ID),
-                [EMOJI_2]: usersOf(BOT_ID),
+                [EMOJI_1]: usersOf([BOT_ID]),
+                [EMOJI_2]: usersOf([BOT_ID]),
             };
             const message = createMessage(messageId, reactions);
 
-            pollQueryServiceStub.findActivePollByMessageId
-                .withArgs(messageId)
-                .resolves({ ...createPoll(messageId), singleChoice });
+            const poll = createPoll(messageId);
+            poll.singleChoice = singleChoice;
+            pollQueryServiceStub.findActivePollByMessageId.withArgs(messageId).resolves(poll);
 
             return { message, reactions };
         }
@@ -249,7 +250,10 @@ describe('poll-message-service', () => {
 
     describe('handleHiddenVote', () => {
         function setUpPoll(messageId, overrides) {
-            const poll = { ...createPoll(messageId), showVotes: false, votes: [[], []], ...overrides };
+            const poll = createPoll(messageId);
+            poll.showVotes = false;
+            poll.votes = [[], []];
+            Object.assign(poll, overrides);
 
             pollQueryServiceStub.findActivePollByMessageId.withArgs(messageId).resolves(poll);
             pollCommandServiceStub.saveVotes.callsFake(async (_id, votes) => {
@@ -260,11 +264,11 @@ describe('poll-message-service', () => {
         }
 
         function createVoteReaction(message, emoji) {
-            return {
-                ...createReaction(message),
-                emoji: { id: null, name: emoji },
-                users: { remove: sinon.stub().resolves() },
-            };
+            const reaction = createReaction(message);
+            reaction.emoji = { id: null, name: emoji };
+            reaction.users = { remove: sinon.stub().resolves() };
+
+            return reaction;
         }
 
         it('keeps both votes when a voter picks two answers quickly on a multiple choice poll', async () => {
@@ -322,7 +326,12 @@ describe('poll-message-service', () => {
         }
 
         function endedPoll(notify = true) {
-            return { ...createPoll('poll-end'), channelId: 'channel-1', notify, endsAt: new Date() };
+            const poll = createPoll('poll-end');
+            poll.channelId = 'channel-1';
+            poll.notify = notify;
+            poll.endsAt = new Date();
+
+            return poll;
         }
 
         async function endNow(client, poll) {
@@ -331,9 +340,10 @@ describe('poll-message-service', () => {
         }
 
         it('ends the poll exactly when it is due', async () => {
-            const message = createMessage('poll-end', { [EMOJI_1]: usersOf(BOT_ID), [EMOJI_2]: usersOf(BOT_ID) });
+            const message = createMessage('poll-end', { [EMOJI_1]: usersOf([BOT_ID]), [EMOJI_2]: usersOf([BOT_ID]) });
             const { client } = createClient(message);
-            const poll = { ...endedPoll(), endsAt: new Date(Date.now() + 2 * 60 * 1000) };
+            const poll = endedPoll();
+            poll.endsAt = new Date(Date.now() + 2 * 60 * 1000);
 
             pollMessageService.schedulePollEnd(client, poll);
 
@@ -348,7 +358,8 @@ describe('poll-message-service', () => {
         it('leaves polls due after the next check for that check to schedule', async () => {
             const message = createMessage('poll-end', {});
             const { client } = createClient(message);
-            const poll = { ...endedPoll(), endsAt: new Date(Date.now() + CONSTANTS.POLL.EXPIRY_LOOKAHEAD_MS + 1) };
+            const poll = endedPoll();
+            poll.endsAt = new Date(Date.now() + CONSTANTS.POLL.EXPIRY_LOOKAHEAD_MS + 1);
 
             pollMessageService.schedulePollEnd(client, poll);
             await clock.tickAsync(CONSTANTS.POLL.EXPIRY_LOOKAHEAD_MS + 1);
@@ -357,7 +368,7 @@ describe('poll-message-service', () => {
         });
 
         it('posts the results once when a poll is scheduled more than once', async () => {
-            const message = createMessage('poll-end', { [EMOJI_1]: usersOf(BOT_ID), [EMOJI_2]: usersOf(BOT_ID) });
+            const message = createMessage('poll-end', { [EMOJI_1]: usersOf([BOT_ID]), [EMOJI_2]: usersOf([BOT_ID]) });
             const { client, channel } = createClient(message);
             const poll = endedPoll();
 
@@ -378,7 +389,7 @@ describe('poll-message-service', () => {
         });
 
         it('leaves a poll open and closes it on the next attempt when ending fails for another reason', async () => {
-            const message = createMessage('poll-end', { [EMOJI_1]: usersOf(BOT_ID), [EMOJI_2]: usersOf(BOT_ID) });
+            const message = createMessage('poll-end', { [EMOJI_1]: usersOf([BOT_ID]), [EMOJI_2]: usersOf([BOT_ID]) });
             const { client, channel } = createClient(message);
             const poll = endedPoll();
 
@@ -397,8 +408,8 @@ describe('poll-message-service', () => {
 
         it('marks the message ended, posts results, then pings every voter once', async () => {
             const message = createMessage('poll-end', {
-                [EMOJI_1]: usersOf(BOT_ID, 'u1', 'u2'),
-                [EMOJI_2]: usersOf(BOT_ID, 'u1'),
+                [EMOJI_1]: usersOf([BOT_ID, 'u1', 'u2']),
+                [EMOJI_2]: usersOf([BOT_ID, 'u1']),
             });
             const { client, channel } = createClient(message);
 
@@ -419,25 +430,31 @@ describe('poll-message-service', () => {
         });
 
         it('does not let mentions in the question ping anyone when posting results', async () => {
-            const message = createMessage('poll-end', { [EMOJI_1]: usersOf(BOT_ID), [EMOJI_2]: usersOf(BOT_ID) });
+            const message = createMessage('poll-end', { [EMOJI_1]: usersOf([BOT_ID]), [EMOJI_2]: usersOf([BOT_ID]) });
             const { client, channel } = createClient(message);
 
-            await endNow(client, { ...endedPoll(), question: '@everyone what day?' });
+            const poll = endedPoll();
+            poll.question = '@everyone what day?';
+
+            await endNow(client, poll);
 
             expect(channel.send.firstCall.args[0].allowedMentions).to.deep.equal({ parse: [] });
         });
 
         it('pings every voter across several messages when the mentions do not fit in one', async () => {
             const voterIds = Array.from({ length: 150 }, (_, i) => String(100000000000000000n + BigInt(i)));
+            const botAndVoterIds = [BOT_ID].concat(voterIds);
             const message = createMessage('poll-end', {
-                [EMOJI_1]: usersOf(BOT_ID, ...voterIds),
-                [EMOJI_2]: usersOf(BOT_ID),
+                [EMOJI_1]: usersOf(botAndVoterIds),
+                [EMOJI_2]: usersOf([BOT_ID]),
             });
             const { client, channel } = createClient(message);
 
             await endNow(client, endedPoll());
 
-            const [results, ...pings] = channel.send.args.map(args => args[0]);
+            const sentMessages = channel.send.args.map(args => args[0]);
+            const results = sentMessages[0];
+            const pings = sentMessages.slice(1);
 
             expect(results.content).not.to.include('<@');
             expect(pings.length).to.be.greaterThan(1);
@@ -452,8 +469,8 @@ describe('poll-message-service', () => {
 
         it('posts results without a ping message when nobody voted', async () => {
             const message = createMessage('poll-end', {
-                [EMOJI_1]: usersOf(BOT_ID),
-                [EMOJI_2]: usersOf(BOT_ID),
+                [EMOJI_1]: usersOf([BOT_ID]),
+                [EMOJI_2]: usersOf([BOT_ID]),
             });
             const { client, channel } = createClient(message);
 
@@ -465,8 +482,8 @@ describe('poll-message-service', () => {
 
         it('posts results without pinging voters when notify is off', async () => {
             const message = createMessage('poll-end', {
-                [EMOJI_1]: usersOf(BOT_ID, 'u1'),
-                [EMOJI_2]: usersOf(BOT_ID, 'u2'),
+                [EMOJI_1]: usersOf([BOT_ID, 'u1']),
+                [EMOJI_2]: usersOf([BOT_ID, 'u2']),
             });
             const { client, channel } = createClient(message);
 
@@ -478,12 +495,15 @@ describe('poll-message-service', () => {
         });
 
         it('reveals the saved votes when a hidden poll ends', async () => {
-            const message = createMessage('poll-end', { [EMOJI_1]: usersOf(BOT_ID), [EMOJI_2]: usersOf(BOT_ID) });
+            const message = createMessage('poll-end', { [EMOJI_1]: usersOf([BOT_ID]), [EMOJI_2]: usersOf([BOT_ID]) });
             const { client } = createClient(message);
 
             pollQueryServiceStub.findPollById.withArgs(1).resolves({ votes: [['u1', 'u2'], []] });
 
-            await endNow(client, { ...endedPoll(), showVotes: false });
+            const poll = endedPoll();
+            poll.showVotes = false;
+
+            await endNow(client, poll);
 
             const lines = message.edit.firstCall.args[0].split('\n');
             expect(lines.find(line => line.startsWith(EMOJI_1))).to.include('2 (100%)');
@@ -491,8 +511,8 @@ describe('poll-message-service', () => {
 
         it('cancels a pending live refresh so it cannot overwrite the ended poll', async () => {
             const message = createMessage('poll-end', {
-                [EMOJI_1]: usersOf(BOT_ID, 'u1'),
-                [EMOJI_2]: usersOf(BOT_ID),
+                [EMOJI_1]: usersOf([BOT_ID, 'u1']),
+                [EMOJI_2]: usersOf([BOT_ID]),
             });
 
             pollQueryServiceStub.findActivePollByMessageId.withArgs('poll-end').resolves(createPoll('poll-end'));

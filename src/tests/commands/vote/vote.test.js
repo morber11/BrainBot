@@ -37,7 +37,7 @@ describe('Vote command', () => {
         };
     }
 
-    function setServerEmojis(...emojis) {
+    function setServerEmojis(emojis) {
         const collection = new Collection(emojis.map(emoji => [emoji.id, emoji]));
 
         mockSubmission.guild = { id: 'guild-1', emojis: { fetch: sinon.stub().resolves(collection) } };
@@ -249,12 +249,12 @@ describe('Vote command', () => {
 
     it('uses only server emojis the bot can react with', async () => {
         submitForm('What day?', 'Monday\nTuesday', { settings: ['server-emojis'] });
-        setServerEmojis(
+        setServerEmojis([
             serverEmoji('1'),
             serverEmoji('2', { available: false }),
             serverEmoji('3', { roleCount: 1 }),
             serverEmoji('4'),
-        );
+        ]);
 
         await voteCommand.execute(mockInteraction);
 
@@ -264,7 +264,7 @@ describe('Vote command', () => {
 
     it('fills answers the server has no emojis for with numbers', async () => {
         submitForm('What day?', 'Monday\nTuesday\nThursday', { settings: ['server-emojis'] });
-        setServerEmojis(serverEmoji('1'), serverEmoji('2'));
+        setServerEmojis([serverEmoji('1'), serverEmoji('2')]);
 
         await voteCommand.execute(mockInteraction);
 
@@ -275,7 +275,7 @@ describe('Vote command', () => {
 
     it('uses configured emojis in order, then other server emojis, then numbers', async () => {
         submitForm('What day?', 'Monday\nTuesday\nWednesday\nThursday', { settings: ['server-emojis'] });
-        setServerEmojis(serverEmoji('1'), serverEmoji('2'), serverEmoji('4'));
+        setServerEmojis([serverEmoji('1'), serverEmoji('2'), serverEmoji('4')]);
         pollEmojiServiceStub.getPollEmojiIds.withArgs('guild-1').resolves(['4', '1']);
 
         await voteCommand.execute(mockInteraction);
@@ -286,7 +286,7 @@ describe('Vote command', () => {
 
     it('skips configured emojis that are no longer in the server', async () => {
         submitForm('What day?', 'Monday\nTuesday', { settings: ['server-emojis'] });
-        setServerEmojis(serverEmoji('1'));
+        setServerEmojis([serverEmoji('1')]);
         pollEmojiServiceStub.getPollEmojiIds.withArgs('guild-1').resolves(['9', '1']);
 
         await voteCommand.execute(mockInteraction);

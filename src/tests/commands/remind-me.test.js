@@ -12,7 +12,7 @@ describe('Remind-me command', () => {
         clock = sinon.useFakeTimers();
 
         reminderServiceStub = {
-            createReminder: sinon.stub().callsFake(async attrs => ({ id: 1, ...attrs })),
+            createReminder: sinon.stub().callsFake(async attrs => Object.assign({ id: 1 }, attrs)),
             beginReminderSending: sinon.stub().resolves(true),
             markComplete: sinon.stub().resolves(),
         };

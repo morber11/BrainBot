@@ -1,7 +1,13 @@
 function generateStatsTable(entries) {
     const header = { label: 'Command', value: 'Times run' };
-    const maxLabel = Math.max(header.label.length, ...entries.map(e => e.label.length));
-    const maxValue = Math.max(header.value.length, ...entries.map(e => e.value.length));
+    let maxLabel = header.label.length;
+    let maxValue = header.value.length;
+
+    for (const entry of entries) {
+        maxLabel = Math.max(maxLabel, entry.label.length);
+        maxValue = Math.max(maxValue, entry.value.length);
+    }
+
     const pad = (str, len) => str + ' '.repeat(len - str.length);
 
     let t = '';
