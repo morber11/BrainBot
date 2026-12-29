@@ -3,8 +3,6 @@ const systemStatQuery = require('../../services/system-stat-query-service.js');
 const statsUtil = require('../../utils/stats-util.js');
 const CONSTANTS = require('../../utils/constants.js');
 
-
-
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('system-stats')
@@ -12,15 +10,16 @@ module.exports = {
     async execute(interaction) {
         const rows = await systemStatQuery.findAll();
 
-        if (!rows || rows.length === 0) {
+        if (rows.length === 0) {
             return interaction.reply('There are no statistics recorded yet.');
         }
 
-        const entries = rows.map(r =>
-            statsUtil.addStatEntry({ label: r.friendly_name || r.stat, value: r.count })
-        );
+        const entries = rows.map(r => ({
+            label: r.friendly_name || r.stat,
+            value: String(r.count),
+        }));
 
-        entries.unshift(statsUtil.addStatEntry({ label: CONSTANTS.STATS.ASK_FRIENDLY, value: '0' }));
+        entries.unshift({ label: CONSTANTS.STATS.ASK_FRIENDLY, value: '0' });
 
         const table = statsUtil.generateStatsTable(entries);
         await interaction.reply(`\`\`\`\n${table}\`\`\``);

@@ -5,7 +5,6 @@ const cryptUtil = require('../../utils/crypt-util.js');
 const pathUtility = require('../../utils/path-util.js');
 const CONSTANTS = require('../../utils/constants.js');
 const mathUtil = require('../../utils/math-util.js');
-const logger = require('../../utils/logger.js');
 const userStatCommandService = require('../../services/user-stat-command-service.js');
 
 module.exports = {
@@ -19,43 +18,41 @@ module.exports = {
                 .setRequired(true),
         ),
     async execute(interaction) {
-        try {
-            await interaction.deferReply();
+        await interaction.deferReply();
 
-            const url = interaction.options.getString('url');
-            const { hash } = cryptUtil.getHash({ value: url });
+        const url = interaction.options.getString('url');
+        const { hash } = cryptUtil.getHash({ value: url });
 
-            const [factOrFictionEntry, created] = await factOrFictionService.findOrCreate(hash);
-            const outcome = factOrFictionOutcomeService.resolveFactOrFictionOutcome({
-                existingValue: factOrFictionEntry.dataValues.value,
-                created,
-                valueRoll: mathUtil.getRandomInt(999),
-                responseRoll: Math.random(),
-            });
+        const [factOrFictionEntry, created] = await factOrFictionService.findOrCreate(hash);
 
-            if (outcome.shouldPersistValue) {
-                await factOrFictionService.update(factOrFictionEntry.id, outcome.value);
-            }
+        const outcome = factOrFictionOutcomeService.resolveFactOrFictionOutcome({
+            existingValue: factOrFictionEntry.dataValues.value,
+            created,
+            valueRoll: mathUtil.getRandomInt(999),
+            responseRoll: Math.random(),
+        });
 
-            const imgPath = pathUtility.getMediaFilePath(__dirname, 'images',
-                outcome.value === CONSTANTS.FACT_OR_FICTION.VALUES.FACT ? 'fact/fact.gif' : 'fiction/fiction.gif');
-
-            const attachment = new AttachmentBuilder(imgPath);
-
-            // ideas
-            // add a based on x events by y etc, column in db.
-            // similar events took place in x location
-            await interaction.editReply({
-                content: `Did you manage to work it out? \nThe story in question: \`${url}\`\n${outcome.response}\n`,
-                files: [attachment]
-            });
-
-            const userId = interaction.user && interaction.user.id;
-            await userStatCommandService.incrementUserStat(userId, CONSTANTS.STATS.FACT_OR_FICTION, CONSTANTS.STATS.FACT_OR_FICTION_FRIENDLY);
+        if (outcome.shouldPersistValue) {
+            await factOrFictionService.update(factOrFictionEntry.id, outcome.value);
         }
-        catch (error) {
-            logger.error('An error occurred.:', error);
-            await interaction.editReply('An error occurred.');
-        }
+
+        const imgPath = pathUtility.getMediaFilePath(
+            __dirname,
+            'images',
+            outcome.value === CONSTANTS.FACT_OR_FICTION.VALUES.FACT ? 'fact/fact.gif' : 'fiction/fiction.gif',
+        );
+
+        const attachment = new AttachmentBuilder(imgPath);
+
+        // ideas
+        // add a based on x events by y etc, column in db.
+        // similar events took place in x location
+        await interaction.editReply({
+            content: `Did you manage to work it out? \nThe story in question: \`${url}\`\n${outcome.response}\n`,
+            files: [attachment]
+        });
+
+        const userId = interaction.user.id;
+        await userStatCommandService.incrementUserStat(userId, CONSTANTS.STATS.FACT_OR_FICTION, CONSTANTS.STATS.FACT_OR_FICTION_FRIENDLY);
     }
 };

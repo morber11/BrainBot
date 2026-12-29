@@ -8,11 +8,6 @@ const env = require('../../utils/env.js');
 
 module.exports = (client) => {
     client.handleCommands = async (commandFolders) => {
-
-        if (!Array.isArray(commandFolders)) {
-            return
-        }
-
         commandFolders.forEach(folder => {
             const commandFilesPath = path.join(__dirname, '..', '..', 'commands', folder);
             const commandFiles = fs
@@ -21,39 +16,37 @@ module.exports = (client) => {
 
             const { commands, commandArray } = client;
 
-            if (Array.isArray(commandFiles)) {
-                commandFiles.forEach(file => {
-                    const commandPath = path.join(commandFilesPath, file);
+            commandFiles.forEach(file => {
+                const commandPath = path.join(commandFilesPath, file);
 
-                    let command;
-                    try {
-                        command = require(commandPath);
-                    } catch (err) {
-                        logger.error(`Failed to load command ${file} from ${commandFilesPath}:`, err);
-                        throw err;
-                    }
+                let command;
+                try {
+                    command = require(commandPath);
+                } catch (err) {
+                    logger.error(`Failed to load command ${file} from ${commandFilesPath}:`, err);
+                    throw err;
+                }
 
-                    if (!command || !command.data || !command.data.name) {
-                        logger.info(`Skipping file without command data: ${file}`);
-                        return;
-                    }
+                if (!command || !command.data || !command.data.name) {
+                    logger.info(`Skipping file without command data: ${file}`);
+                    return;
+                }
 
-                    if (command.deprecated) {
-                        logger.info(`Skipping deprecated command: ${command.data.name}`);
-                        return;
-                    }
+                if (command.deprecated) {
+                    logger.info(`Skipping deprecated command: ${command.data.name}`);
+                    return;
+                }
 
-                    // this order does matter for short circuiting
-                    if (env.isSet && command.devOnly && !env.isDev) {
-                        logger.info(`Skipping dev-only command: ${command.data.name} (NODE_ENV=${env.NODE_ENV})`);
-                        return;
-                    }
+                // this order does matter for short circuiting
+                if (env.isSet && command.devOnly && !env.isDev) {
+                    logger.info(`Skipping dev-only command: ${command.data.name} (NODE_ENV=${env.NODE_ENV})`);
+                    return;
+                }
 
-                    commands.set(command.data.name, command);
-                    commandArray.push(command.data.toJSON());
-                    logger.info(`Registered command: ${command.data.name}`);
-                });
-            }
+                commands.set(command.data.name, command);
+                commandArray.push(command.data.toJSON());
+                logger.info(`Registered command: ${command.data.name}`);
+            });
         });
 
         const rest = new REST({ version: '9' }).setToken(BOT_TOKEN);

@@ -23,7 +23,10 @@ describe('Jim Carrey Command', () => {
     });
 
     it('should reply with a Jim Carrey image when URLs are available', async () => {
-        const urls = [{ value: '123', url: 'https://www.w3schools.com/js/jc.jpg' }, { value: '456', url: 'https://www.w3schools.com/js/not-jc.jpg' }];
+        const urls = [
+            { value: '123', url: 'https://www.w3schools.com/js/jc.jpg' },
+            { value: '456', url: 'https://www.w3schools.com/js/not-jc.jpg' },
+        ];
         CustomUrlStub.findAllByType.resolves(urls);
         stringUtilityStub.selectRandomFromArray.returns(urls[0]);
 
@@ -35,15 +38,6 @@ describe('Jim Carrey Command', () => {
 
     it('should handle when no URLs are available', async () => {
         CustomUrlStub.findAllByType.resolves([]);
-
-        await jimCarreyCommand.execute(mockCommandInteraction);
-
-        expect(mockCommandInteraction.deferReply).to.have.been.called;
-        expect(mockCommandInteraction.editReply).to.have.been.calledWith('No URLs found.');
-    });
-
-    it('should handle errors', async () => {
-        CustomUrlStub.findAllByType.rejects(new Error('Oh no an error'));
 
         await jimCarreyCommand.execute(mockCommandInteraction);
 

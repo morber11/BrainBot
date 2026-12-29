@@ -12,7 +12,7 @@ module.exports = {
         // consider moving urls out of the db and instead directly having the images like
         // we have with gadget/raven/jigsaw
         // this will also mean we don't need to deal with dead links
-        const urls = await customUrlService.findAllByType('jimcarrey', ['value', 'url']).catch(() => []);
+        const urls = await customUrlService.findAllByType('jimcarrey', ['value', 'url']);
 
         if (urls.length === 0) {
             await interaction.editReply('No URLs found.');
