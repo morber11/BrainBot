@@ -45,7 +45,7 @@ describe('Spooks-wisdom Command', () => {
         });
 
         const CONSTANTS = require('../../utils/constants.js');
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.SPOOKS_WISDOM, CONSTANTS.STATS.SPOOKS_WISDOM_FRIENDLY);
-        expect(userStatsStub.incrementUserStat).to.have.been.calledWith('u1', CONSTANTS.STATS.SPOOKS_WISDOM, CONSTANTS.STATS.SPOOKS_WISDOM_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.SPOOKS_WISDOM);
+        expect(userStatsStub.incrementUserStat).to.have.been.calledWith('u1', CONSTANTS.STATS.SPOOKS_WISDOM);
     });
 });

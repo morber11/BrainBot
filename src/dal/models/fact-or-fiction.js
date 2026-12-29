@@ -15,11 +15,6 @@ const FactOrFiction = database.define('fact-or-fiction', {
         type: Sequelize.STRING,
         allowNull: true,
     },
-    createdAt: {
-        allowNull: false,
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.NOW
-    },
 });
 
 module.exports = FactOrFiction;

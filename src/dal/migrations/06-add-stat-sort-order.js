@@ -1,14 +1,11 @@
-const sequelize = require('../database/database.js');
-const retryOperation = require('../../utils/retry.js');
+const database = require('../database/database.js');
 
-async function up() {
-    const result = await retryOperation(() => sequelize.query("PRAGMA table_info('stats');"));
-    const cols = result && result[0] ? result[0] : [];
-    const hasSortOrder = cols.some(c => c && c.name === 'sort_order');
+async function Up() {
+    const [columns] = await database.query("PRAGMA table_info('stats');");
 
-    if (!hasSortOrder) {
-        await retryOperation(() => sequelize.query("ALTER TABLE stats ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 1;"));
+    if (!columns.some(column => column.name === 'sort_order')) {
+        await database.query('ALTER TABLE stats ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 1;');
     }
 }
 
-module.exports = { Up: up };
+module.exports = { Up };

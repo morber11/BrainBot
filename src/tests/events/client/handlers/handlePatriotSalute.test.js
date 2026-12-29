@@ -6,16 +6,13 @@ describe('handlePatriotSalute handler', () => {
     let handlePatriotSalute;
     let statsStub;
     let responseWindowUtilStub;
-    let loggerStub;
 
     beforeEach(() => {
         statsStub = { incrementUserStat: sinon.stub().resolves() };
         responseWindowUtilStub = { isActive: sinon.stub(), shouldCount: sinon.stub() };
-        loggerStub = { error: sinon.stub() };
 
         handlePatriotSalute = proxyquire('../../../../events/client/handlers/handlePatriotSalute.js', {
             '../../../services/user-stat-command-service.js': statsStub,
-            '../../../utils/logger.js': loggerStub,
             '../../../utils/response-window-util.js': responseWindowUtilStub,
         });
     });
@@ -39,8 +36,7 @@ describe('handlePatriotSalute handler', () => {
         expect(responseWindowUtilStub.shouldCount).to.have.been.calledWith(CONSTANTS.RESPONSE_WINDOW.SALUTE, 'g1', 'u1');
         expect(statsStub.incrementUserStat).to.have.been.calledWith(
             'u1',
-            CONSTANTS.STATS.SALUTES_GIVEN,
-            CONSTANTS.STATS.SALUTES_GIVEN_FRIENDLY
+            CONSTANTS.STATS.SALUTES_GIVEN
         );
     });
 
@@ -73,8 +69,7 @@ describe('handlePatriotSalute handler', () => {
 
         expect(statsStub.incrementUserStat).to.have.been.calledWith(
             'u1',
-            CONSTANTS.STATS.SALUTES_GIVEN,
-            CONSTANTS.STATS.SALUTES_GIVEN_FRIENDLY
+            CONSTANTS.STATS.SALUTES_GIVEN
         );
     });
 
@@ -92,8 +87,7 @@ describe('handlePatriotSalute handler', () => {
 
         expect(statsStub.incrementUserStat).to.have.been.calledWith(
             'u1',
-            CONSTANTS.STATS.SALUTES_GIVEN,
-            CONSTANTS.STATS.SALUTES_GIVEN_FRIENDLY
+            CONSTANTS.STATS.SALUTES_GIVEN
         );
     });
 

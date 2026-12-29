@@ -5,15 +5,12 @@ const CONSTANTS = require('../../../../utils/constants.js');
 describe('handleBasicReactResponse handler', () => {
     let handleBasicReactResponse;
     let statsStub;
-    let loggerStub;
 
     beforeEach(() => {
         statsStub = { incrementSystemStat: sinon.stub().resolves() };
-        loggerStub = { error: sinon.stub() };
 
         handleBasicReactResponse = proxyquire('../../../../events/client/handlers/handleBasicReactResponse.js', {
             '../../../services/system-stat-command-service.js': statsStub,
-            '../../../utils/logger.js': loggerStub,
         });
     });
 
@@ -24,7 +21,7 @@ describe('handleBasicReactResponse handler', () => {
         await handleBasicReactResponse(message);
 
         expect(message.react).to.have.been.calledWith(CONSTANTS.EMOJI.BRAIN);
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BRAIN, CONSTANTS.STATS.BRAIN_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BRAIN);
     });
 
     it('does not react with brain when "brain" only appears as "brainbot"', async () => {
@@ -68,7 +65,7 @@ describe('handleBasicReactResponse handler', () => {
 
         expect(message.react).to.have.been.calledWith(CONSTANTS.EMOJI.REGIONAL_SIGN_B);
         expect(message.react).to.have.been.calledWith(CONSTANTS.EMOJI.REGIONAL_SIGN_R);
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BRAIN, CONSTANTS.STATS.BRAIN_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BRAIN);
     });
 
     it('reacts with thinking emoji when text starts with umm', async () => {
@@ -96,14 +93,5 @@ describe('handleBasicReactResponse handler', () => {
         await handleBasicReactResponse(message);
 
         expect(message.react).to.have.been.calledWith(CONSTANTS.EMOJI.ONE_HUNDRED);
-    });
-
-    it('logs errors when message.react throws', async () => {
-        const message = { content: 'brain', guildId: 'g', channelId: 'c', id: 'm5', author: { id: 'u5' } };
-        message.react = sinon.stub().rejects(new Error('fail'));
-
-        await handleBasicReactResponse(message);
-
-        expect(loggerStub.error).to.have.been.called;
     });
 });

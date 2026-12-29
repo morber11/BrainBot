@@ -19,8 +19,8 @@ describe('Stats Command', () => {
 
     it('includes the hardcoded ask row with queried statistics', async () => {
         const sampleRows = [
-            { stat: 'patriot_act', count: 5, friendly_name: "times i've saluted" },
-            { stat: 'other', count: 2, friendly_name: '' },
+            { stat: 'patriot_act', count: 5 },
+            { stat: 'other', count: 2 },
         ];
         systemStatQueryStub.findAll.resolves(sampleRows);
 
@@ -33,6 +33,7 @@ describe('Stats Command', () => {
         expect(reply).to.include('0');
         expect(reply).to.include("times i've saluted");
         expect(reply).to.include('5');
+        expect(reply).to.include('other');
         expect(reply).to.match(/\n```$/);
     });
 });

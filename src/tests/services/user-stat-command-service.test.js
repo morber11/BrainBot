@@ -8,7 +8,6 @@ describe('user-stat-command-service', () => {
     beforeEach(() => {
         UserStatStub = {
             findOrCreate: sinon.stub(),
-            update: sinon.stub(),
             increment: sinon.stub().resolves(),
         };
 
@@ -22,28 +21,13 @@ describe('user-stat-command-service', () => {
         const row = { id: 10 };
         UserStatStub.findOrCreate.resolves([row, true]);
 
-        const res = await userStatCommandService.incrementUserStat('user1', 'brain', 'Brain Friendly');
+        const res = await userStatCommandService.incrementUserStat('user1', 'brain');
 
         expect(UserStatStub.findOrCreate).to.have.been.calledWith({
             where: { userId: 'user1', stat: 'brain' },
-            defaults: { count: 0, user_friendly_name: 'Brain Friendly' },
+            defaults: { count: 0 },
         });
         expect(UserStatStub.increment).to.have.been.calledWith('count', { where: { id: 10 } });
-        expect(res).to.equal(row);
-    });
-
-    it('updates a changed friendly name before incrementing', async () => {
-        const row = { id: 11, user_friendly_name: 'Old' };
-        UserStatStub.findOrCreate.resolves([row, false]);
-        UserStatStub.update.resolves([1]);
-
-        const res = await userStatCommandService.incrementUserStat('user2', 'brain', 'New Friendly');
-
-        expect(UserStatStub.update).to.have.been.calledWith(
-            { user_friendly_name: 'New Friendly' },
-            { where: { id: 11 } }
-        );
-        expect(UserStatStub.increment).to.have.been.calledWith('count', { where: { id: 11 } });
         expect(res).to.equal(row);
     });
 });

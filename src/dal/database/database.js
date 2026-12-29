@@ -6,7 +6,8 @@ const sequelize = new Sequelize({
     storage: config.database.path,
     logging: false,
     retry: {
-        max: 10
+        max: 10,
+        match: ['SQLITE_BUSY: database is locked'],
     },
 });
 

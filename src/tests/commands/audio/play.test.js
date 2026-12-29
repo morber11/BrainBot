@@ -76,30 +76,4 @@ describe('Play command', () => {
 
         expect(interaction.deferReply).to.have.been.calledBefore(playAudioInVoiceChannel);
     });
-
-    it('reports a playback failure instead of confirming playback', async () => {
-        isValidAudioUrl.returns(true);
-        playAudioInVoiceChannel.rejects(new Error('yt-dlp failed'));
-
-        await playCommand.execute(interaction);
-
-        expect(interaction.editReply).to.have.been.calledOnce;
-        // not have been called with so we don't need to hardcode the specific error message
-        expect(interaction.editReply).not.to.have.been.calledWith({ content: 'Now playing: https://youtu.be/video' });
-    });
-
-    it('tells the user to join a voice channel when they are not in one', async () => {
-        const playWithRealVoiceUtil = proxyquire('../../../commands/audio/play.js', {
-            '../../utils/logger.js': { error: sinon.stub() },
-        });
-        interaction.user = { id: 'user-1' };
-        interaction.member = {
-            guild: { members: { fetch: sinon.stub().resolves({ voice: { channelId: null } }) } },
-        };
-
-        await playWithRealVoiceUtil.execute(interaction);
-
-        expect(interaction.editReply).to.have.been.calledOnce;
-        expect(interaction.editReply.firstCall.args[0].content).to.match(/join a voice channel/i);
-    });
 });

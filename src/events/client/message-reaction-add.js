@@ -37,8 +37,7 @@ async function handlePatriotReaction(reaction, user) {
 
     await userStatCommandService.incrementUserStat(
         user.id,
-        CONSTANTS.STATS.SALUTES_GIVEN,
-        CONSTANTS.STATS.SALUTES_GIVEN_FRIENDLY
+        CONSTANTS.STATS.SALUTES_GIVEN
     );
 }
 

@@ -15,16 +15,6 @@ const Member = database.define('member', {
         allowNull: false,
         defaultValue: 1
     },
-    createdAt: {
-        allowNull: false,
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.NOW
-    },
-    updatedAt: {
-        allowNull: false,
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.NOW
-    },
 });
 
 module.exports = Member;

@@ -46,6 +46,18 @@ describe('interactionCreate event handler', () => {
         expect(interaction.reply).not.to.have.been.called;
     });
 
+    it('shows the message meant for the user when the error has one', async () => {
+        const error = new Error('user is not in a voice channel');
+        error.userMessage = 'join a voice channel';
+
+        const command = { execute: sinon.stub().rejects(error) };
+        const interaction = createInteraction(command, { replied: false, deferred: true });
+
+        await handler.execute(interaction);
+
+        expect(interaction.editReply).to.have.been.calledWith('join a voice channel');
+    });
+
     it('only logs when a command fails after it already responded', async () => {
         const command = { execute: sinon.stub().rejects(new Error('boom')) };
         const interaction = createInteraction(command, { replied: true });

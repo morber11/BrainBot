@@ -249,7 +249,7 @@ module.exports = {
         }
 
         const userId = interaction.user.id;
-        await userStatCommandService.incrementUserStat(userId, CONSTANTS.STATS.SPOOKS_WISDOM, CONSTANTS.STATS.SPOOKS_WISDOM_FRIENDLY);
-        await statService.incrementSystemStat(CONSTANTS.STATS.SPOOKS_WISDOM, CONSTANTS.STATS.SPOOKS_WISDOM_FRIENDLY);
+        await userStatCommandService.incrementUserStat(userId, CONSTANTS.STATS.SPOOKS_WISDOM);
+        await statService.incrementSystemStat(CONSTANTS.STATS.SPOOKS_WISDOM);
     }
 };

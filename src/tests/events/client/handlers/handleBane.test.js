@@ -7,19 +7,16 @@ describe('handleBane handler', () => {
     let statsStub;
     let mathStub;
     let pathStub;
-    let loggerStub;
 
     beforeEach(() => {
         statsStub = { incrementSystemStat: sinon.stub().resolves() };
         mathStub = { getRandomInt: sinon.stub() };
         pathStub = { getMediaFilePath: sinon.stub().returns('fake/path/bane.jpeg') };
-        loggerStub = { error: sinon.stub() };
 
         handleBane = proxyquire('../../../../events/client/handlers/handleBane.js', {
             '../../../services/system-stat-command-service.js': statsStub,
             '../../../utils/math-util.js': mathStub,
             '../../../utils/path-util.js': pathStub,
-            '../../../utils/logger.js': loggerStub,
         });
     });
 
@@ -29,7 +26,7 @@ describe('handleBane handler', () => {
 
         await handleBane(message);
 
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BANE, CONSTANTS.STATS.BANE_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BANE);
         expect(message.reply).to.have.been.calledWith({ files: ['fake/path/bane.jpeg'] });
     });
 
@@ -63,7 +60,6 @@ describe('handleBane handler', () => {
             '../../../services/system-stat-command-service.js': statsStub,
             '../../../utils/math-util.js': mathStub,
             '../../../utils/path-util.js': pathStub,
-            '../../../utils/logger.js': loggerStub,
         });
 
         const message = { content: 'tell me about bane', guildId: 'g4', channelId: 'c4', id: 'm4', author: { id: 'u4' }, reply: sinon.stub().resolves() };
@@ -75,14 +71,5 @@ describe('handleBane handler', () => {
         expect(message.reply).to.have.been.calledTwice;
 
         process.env.NODE_ENV = originalEnv;
-    });
-
-    it('logs errors when message.reply throws', async () => {
-        mathStub.getRandomInt.returns(0);
-        const message = { content: 'tell me about bane', guildId: 'g5', channelId: 'c5', id: 'm5', author: { id: 'u5' }, reply: sinon.stub().rejects(new Error('fail')) };
-
-        await handleBane(message);
-
-        expect(loggerStub.error).to.have.been.called;
     });
 });

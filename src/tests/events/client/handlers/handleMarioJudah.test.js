@@ -6,17 +6,14 @@ describe('handleMarioJudah handler', () => {
     let handleMarioJudah;
     let statsStub;
     let mathStub;
-    let loggerStub;
 
     beforeEach(() => {
         statsStub = { incrementSystemStat: sinon.stub().resolves() };
         mathStub = { getRandomInt: sinon.stub() };
-        loggerStub = { error: sinon.stub() };
 
         handleMarioJudah = proxyquire('../../../../events/client/handlers/handleMarioJudah.js', {
             '../../../services/system-stat-command-service.js': statsStub,
             '../../../utils/math-util.js': mathStub,
-            '../../../utils/logger.js': loggerStub,
         });
     });
 
@@ -26,7 +23,7 @@ describe('handleMarioJudah handler', () => {
 
         await handleMarioJudah(message);
 
-        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.MARIO_JUDAH_MISS_THE_RAGE, CONSTANTS.STATS.MARIO_JUDAH_MISS_THE_RAGE_FRIENDLY);
+        expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.MARIO_JUDAH_MISS_THE_RAGE);
         expect(message.reply).to.have.been.calledWith('i miss the rage');
     });
 
@@ -59,7 +56,6 @@ describe('handleMarioJudah handler', () => {
         handleMarioJudah = proxyquire('../../../../events/client/handlers/handleMarioJudah.js', {
             '../../../services/system-stat-command-service.js': statsStub,
             '../../../utils/math-util.js': mathStub,
-            '../../../utils/logger.js': loggerStub,
         });
 
         const message = { content: 'i miss things', guildId: 'g4', channelId: 'c4', id: 'm4', author: { id: 'u4' }, reply: sinon.stub().resolves() };
@@ -71,14 +67,5 @@ describe('handleMarioJudah handler', () => {
         expect(message.reply).to.have.been.calledTwice;
 
         process.env.NODE_ENV = originalEnv;
-    });
-
-    it('logs errors when message.reply throws', async () => {
-        mathStub.getRandomInt.returns(0);
-        const message = { content: 'i miss u', guildId: 'g5', channelId: 'c5', id: 'm5', author: { id: 'u5' }, reply: sinon.stub().rejects(new Error('fail')) };
-
-        await handleMarioJudah(message);
-
-        expect(loggerStub.error).to.have.been.called;
     });
 });

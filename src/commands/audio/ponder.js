@@ -1,6 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
 const { playAudioInVoiceChannel } = require('../../utils/voice-chat-util');
-const logger = require('../../utils/logger.js');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -11,14 +10,8 @@ module.exports = {
 
         await interaction.deferReply();
 
-        try {
-            await playAudioInVoiceChannel(interaction, url);
+        await playAudioInVoiceChannel(interaction, url);
 
-            await interaction.editReply("brain brain brain brain");
-        } catch (error) {
-            logger.error('Error:', error);
-            const content = error.userMessage ?? 'An error occurred while trying to play the audio.';
-            await interaction.editReply(content);
-        }
+        await interaction.editReply("brain brain brain brain");
     },
 };

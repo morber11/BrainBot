@@ -20,9 +20,9 @@ const DURATION_MULTIPLIERS = {
     days: 24 * 60 * 60 * 1000,
 };
 
-// parses durations like "3h", "15 minutes", "2 days", etc
+// adds a duration like "3h", "15 minutes", "2 days", etc to now and returns the date
 // so we don't need to force someone to give an iso string every time
-function parseDuration(value, now) {
+function addDuration(value, now) {
     if (!value) return null;
 
     const normalized = value.trim().toLowerCase();
@@ -79,7 +79,7 @@ function getContextualDefaultReminderTime(now) {
 function getReminderTime(timeInput, now) {
     if (!timeInput) return getContextualDefaultReminderTime(now);
 
-    return parseDuration(timeInput, now) || parseIso(timeInput);
+    return addDuration(timeInput, now) || parseIso(timeInput);
 }
 
 function createReminderSchedule({ timeInput, now, alertOffsetMinutes }) {
@@ -101,9 +101,8 @@ function formatReminderTime(date) {
 }
 
 module.exports = {
-    parseDuration,
+    addDuration,
     parseIso,
-    getReminderTime,
     getContextualDefaultReminderTime,
     createReminderSchedule,
     formatReminderTime,

@@ -57,6 +57,20 @@ describe('Voice chat utility queue', () => {
         });
     });
 
+    it('gives a message for the user when they are not in a voice channel', async () => {
+        const interaction = createInteraction('guild');
+        interaction.member.guild.members.fetch.resolves({ voice: { channelId: null } });
+
+        let error;
+        try {
+            await voiceChatUtil.playAudioInVoiceChannel(interaction, 'https://youtu.be/one');
+        } catch (err) {
+            error = err;
+        }
+
+        expect(error.userMessage).to.match(/join a voice channel/i);
+    });
+
     it('plays the next track before the rest of the queue', async () => {
         const firstGuild = createInteraction('first');
 

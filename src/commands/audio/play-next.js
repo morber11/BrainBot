@@ -22,25 +22,19 @@ module.exports = {
 
         await interaction.deferReply();
 
+        const playback = await playAudioInVoiceChannel(interaction, url, { playNext: true });
+
+        if (!playback.queued) {
+            await interaction.editReply({ content: `Now playing: ${url}` });
+            return;
+        }
+
         try {
-            const playback = await playAudioInVoiceChannel(interaction, url, { playNext: true });
-
-            if (!playback.queued) {
-                await interaction.editReply({ content: `Now playing: ${url}` });
-                return;
-            }
-
-            try {
-                const title = await getYouTubeTitle(url);
-                await interaction.editReply({ content: `Added to queue: ${title}` });
-            } catch (error) {
-                logger.error('Error getting YouTube title:', error);
-                await interaction.editReply({ content: `Added to queue: ${url}` });
-            }
+            const title = await getYouTubeTitle(url);
+            await interaction.editReply({ content: `Added to queue: ${title}` });
         } catch (error) {
-            logger.error('Error playing audio:', error);
-            const content = error.userMessage ?? 'An error occurred while trying to play the audio';
-            await interaction.editReply({ content });
+            logger.error('Error getting YouTube title:', error);
+            await interaction.editReply({ content: `Added to queue: ${url}` });
         }
     },
 };

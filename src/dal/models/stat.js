@@ -17,11 +17,6 @@ const Stat = database.define('stat', {
         allowNull: false,
         defaultValue: 0,
     },
-    friendly_name: {
-        type: Sequelize.STRING,
-        allowNull: false,
-        defaultValue: "times i didn't set the default friendly name",
-    },
     sort_order: {
         type: Sequelize.INTEGER,
         allowNull: false,
