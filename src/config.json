@@ -1,7 +1,5 @@
 {
     "database": {
-        "path": "./src/dal/database/database.sqlite",
-        "username": "user",
-        "password": "password"
+        "path": "./src/dal/database/database.sqlite"
     }
 }

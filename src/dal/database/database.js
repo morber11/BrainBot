@@ -1,13 +1,10 @@
 const Sequelize = require('sequelize');
 const config = require('../../config.json');
 
-const { path: dbPath, username: dbUser, password: dbPassword } = config.database;
-
-const sequelize = new Sequelize('database', dbUser, dbPassword, {
-    host: 'localhost',
+const sequelize = new Sequelize({
     dialect: 'sqlite',
+    storage: config.database.path,
     logging: false,
-    storage: dbPath,
     retry: {
         max: 10
     },
