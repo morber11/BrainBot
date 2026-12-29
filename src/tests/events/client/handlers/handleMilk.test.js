@@ -6,17 +6,14 @@ describe('handleMilk handler', () => {
     let handleMilk;
     let statsStub;
     let pathStub;
-    let loggerStub;
 
     beforeEach(() => {
         statsStub = { incrementSystemStat: sinon.stub().resolves() };
         pathStub = { getMediaFilePath: sinon.stub().returns('fake/path/milk03.mp3') };
-        loggerStub = { error: sinon.stub() };
 
         handleMilk = proxyquire('../../../../events/client/handlers/handleMilk.js', {
             '../../../services/system-stat-command-service.js': statsStub,
             '../../../utils/path-util.js': pathStub,
-            '../../../utils/logger.js': loggerStub,
         });
     });
 
@@ -45,13 +42,5 @@ describe('handleMilk handler', () => {
 
         expect(message.reply).to.not.have.been.called;
         expect(statsStub.incrementSystemStat).to.not.have.been.called;
-    });
-
-    it('logs errors when message.reply throws', async () => {
-        const message = { content: 'milk', guildId: 'g1', channelId: 'c1', id: 'm2', author: { id: 'u2' }, reply: sinon.stub().rejects(new Error('fail')) };
-
-        await handleMilk(message);
-
-        expect(loggerStub.error).to.have.been.called;
     });
 });

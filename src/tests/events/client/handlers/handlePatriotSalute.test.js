@@ -6,16 +6,13 @@ describe('handlePatriotSalute handler', () => {
     let handlePatriotSalute;
     let statsStub;
     let responseWindowUtilStub;
-    let loggerStub;
 
     beforeEach(() => {
         statsStub = { incrementUserStat: sinon.stub().resolves() };
         responseWindowUtilStub = { isActive: sinon.stub(), shouldCount: sinon.stub() };
-        loggerStub = { error: sinon.stub() };
 
         handlePatriotSalute = proxyquire('../../../../events/client/handlers/handlePatriotSalute.js', {
             '../../../services/user-stat-command-service.js': statsStub,
-            '../../../utils/logger.js': loggerStub,
             '../../../utils/response-window-util.js': responseWindowUtilStub,
         });
     });

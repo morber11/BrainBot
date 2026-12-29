@@ -10,7 +10,7 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply();
 
-        const urls = await customUrlService.getUrls('meditate');
+        const urls = await customUrlService.findAllByType('meditate', ['url']);
 
         if (urls.length === 0) {
             await interaction.editReply('No URLs found.');

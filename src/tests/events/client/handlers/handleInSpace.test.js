@@ -4,15 +4,12 @@ const proxyquire = require('proxyquire');
 describe('handleInSpace handler', () => {
     let handleInSpace;
     let mathStub;
-    let loggerStub;
 
     beforeEach(() => {
         mathStub = { getRandomInt: sinon.stub() };
-        loggerStub = { error: sinon.stub() };
 
         handleInSpace = proxyquire('../../../../events/client/handlers/handleInSpace.js', {
             '../../../utils/math-util.js': mathStub,
-            '../../../utils/logger.js': loggerStub,
         });
     });
 
@@ -34,14 +31,5 @@ describe('handleInSpace handler', () => {
         await handleInSpace(message);
 
         expect(message.reply).to.not.have.been.called;
-    });
-
-    it('logs errors when message.reply throws', async () => {
-        mathStub.getRandomInt.returns(0);
-        const message = { content: 'in space', reply: sinon.stub().rejects(new Error('fail')) };
-
-        await handleInSpace(message);
-
-        expect(loggerStub.error).to.have.been.called;
     });
 });

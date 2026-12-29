@@ -4,33 +4,22 @@ const customUrlService = require('../../../services/custom-url-service.js');
 const despairScoreService = require('../../../services/despair-score-service.js');
 const stringUtility = require('../../../utils/string-util.js');
 const CONSTANTS = require('../../../utils/constants.js');
-const logger = require('../../../utils/logger.js');
 
 module.exports = async function handleMentalDespair(message) {
-    try {
-        await parseMentalDespairKeywords(message);
+    await parseMentalDespairKeywords(message);
 
-        const currentDespair = await memberService.findOne(message.author.id, {
-            attributes: ['despairCount'],
-        });
+    const currentDespair = await memberService.findOne(message.author.id, {
+        attributes: ['despairCount'],
+    });
 
-        if (!currentDespair) return;
+    if (!currentDespair) return;
 
-        if (currentDespair.despairCount >= CONSTANTS.POINT_VALUES.MAX_DESPAIR) {
-            const urls = await customUrlService.findAllByType('despair', ['url']);
+    if (currentDespair.despairCount >= CONSTANTS.POINT_VALUES.MAX_DESPAIR) {
+        const urls = await customUrlService.findAllByType('despair', ['url']);
 
-            const { url } = stringUtility.selectRandomFromArray(urls);
+        const { url } = stringUtility.selectRandomFromArray(urls);
 
-            await message.reply(`Your despair is too high! \n${url}`);
-        }
-    } catch (err) {
-        logger.error(err, {
-            guildId: message.guildId,
-            channelId: message.channelId,
-            messageId: message.id,
-            authorId: message.author.id,
-            handler: 'handleMentalDespair'
-        });
+        await message.reply(`Your despair is too high! \n${url}`);
     }
 };
 

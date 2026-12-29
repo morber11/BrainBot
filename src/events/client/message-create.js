@@ -8,6 +8,7 @@ const handleMentalDespair = require('./handlers/handleMentalDespair');
 const handleInSpace = require('./handlers/handleInSpace');
 const handleMarioJudah = require('./handlers/handleMarioJudah');
 const handleBane = require('./handlers/handleBane');
+const logger = require('../../utils/logger.js');
 
 module.exports = {
     name: 'messageCreate',
@@ -30,7 +31,17 @@ module.exports = {
         ];
 
         for (const handler of handlers) {
-            await handler(message);
+            try {
+                await handler(message);
+            } catch (err) {
+                logger.error(err, {
+                    handler: handler.name,
+                    guildId: message.guildId,
+                    channelId: message.channelId,
+                    messageId: message.id,
+                    authorId: message.author.id,
+                });
+            }
         }
     }
 }
