@@ -33,6 +33,22 @@ describe('poll-helper', () => {
             expect(lines[2]).to.include('1 (20%)').and.include('Wednesday');
         });
 
+        it('fills the bar only for the leading answer and scales the rest against it', () => {
+            const content = pollHelper.buildPollContent({
+                question: 'What day?',
+                options,
+                votes: [Array(20).fill('voter'), Array(19).fill('voter'), Array(10).fill('voter')],
+                endsAt,
+                ended: false,
+            });
+
+            const lines = chartLines(content);
+
+            expect(lines[0]).to.include('`██████████`');
+            expect(lines[1]).to.include('`█████████░`');
+            expect(lines[2]).to.include('`█████░░░░░`');
+        });
+
         it('shows zero for every answer when nobody has voted', () => {
             const content = pollHelper.buildPollContent({
                 question: 'What day?',
@@ -44,6 +60,7 @@ describe('poll-helper', () => {
 
             for (const line of chartLines(content)) {
                 expect(line).to.include('0 (0%)');
+                expect(line).to.include('`░░░░░░░░░░`');
             }
         });
 

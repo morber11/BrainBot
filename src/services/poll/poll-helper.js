@@ -4,13 +4,32 @@ const POLL_ICON = '📊';
 const BAR_FILLED = '█';
 const BAR_EMPTY = '░';
 
+function getTopCount(votes) {
+    let topCount = 0;
+
+    for (const voters of votes) {
+        if (voters.length > topCount) {
+            topCount = voters.length;
+        }
+    }
+
+    return topCount;
+}
+
 function buildChart(options, votes) {
     const total = votes.reduce((sum, voters) => sum + voters.length, 0);
+    const topCount = getTopCount(votes);
 
     return options.map((option, i) => {
         const count = votes[i].length;
         const share = total === 0 ? 0 : count / total;
-        const filled = Math.round(share * CONSTANTS.POLL.BAR_LENGTH);
+
+        let filled = 0;
+
+        if (topCount > 0) {
+            filled = Math.floor((count * CONSTANTS.POLL.BAR_LENGTH) / topCount);
+        }
+
         const bar = BAR_FILLED.repeat(filled) + BAR_EMPTY.repeat(CONSTANTS.POLL.BAR_LENGTH - filled);
 
         return `${option.emoji} \`${bar}\` ${count} (${Math.round(share * 100)}%) ${option.label}`;
@@ -37,7 +56,7 @@ function getParticipantIds(votes) {
 }
 
 function describeOutcome(options, votes) {
-    const topCount = Math.max(...votes.map(voters => voters.length));
+    const topCount = getTopCount(votes);
 
     if (topCount === 0) {
         return 'No votes were cast.';
