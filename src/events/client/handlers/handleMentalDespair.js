@@ -6,7 +6,7 @@ const stringUtility = require('../../../utils/string-util.js');
 const CONSTANTS = require('../../../utils/constants.js');
 
 module.exports = async function handleMentalDespair(message) {
-    await parseMentalDespairKeywords(message);
+    await updateDespair(message);
 
     const currentDespair = await memberService.findOne(message.author.id, {
         attributes: ['despairCount'],
@@ -23,7 +23,7 @@ module.exports = async function handleMentalDespair(message) {
     }
 };
 
-async function parseMentalDespairKeywords(message) {
+async function updateDespair(message) {
     const keywords = await keywordService.findAllByType('despair', ['name', 'value']);
     const change = despairScoreService.calculateDespairChange({
         content: message.content,

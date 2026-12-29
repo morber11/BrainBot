@@ -13,7 +13,7 @@ function getEndsAt(expiresIn, now) {
         return new Date(now.getTime() + CONSTANTS.POLL.DEFAULT_DURATION_HOURS * 60 * 60 * 1000);
     }
 
-    return reminderHelper.parseDuration(expiresIn, now);
+    return reminderHelper.addDuration(expiresIn, now);
 }
 
 // configured emojis first
