@@ -52,11 +52,19 @@ const CONSTANTS = {
         MAX_QUESTION_LENGTH: 256,
         MAX_ANSWER_LENGTH: 100,
         FORM_TIMEOUT_MS: 10 * 60 * 1000,
+        IMAGE_TYPES: ["image/png", "image/jpeg", "image/gif", "image/webp"],
+        MAX_IMAGE_BYTES: 10 * 1024 * 1024,
         // matches CRON.POLL_EXPIRY so every poll gets a timer before it is due
         EXPIRY_LOOKAHEAD_MS: 5 * 60 * 1000,
         EMOJIS: [
             "1\uFE0F\u20E3", "2\uFE0F\u20E3", "3\uFE0F\u20E3", "4\uFE0F\u20E3", "5\uFE0F\u20E3",
             "6\uFE0F\u20E3", "7\uFE0F\u20E3", "8\uFE0F\u20E3", "9\uFE0F\u20E3", "\uD83D\uDD1F",
+            // there are no number emojis above 10, so 11 to 15 use letters
+            "\uD83C\uDDE6", // 11: A
+            "\uD83C\uDDE7", // 12: B
+            "\uD83C\uDDE8", // 13: C
+            "\uD83C\uDDE9", // 14: D
+            "\uD83C\uDDEA", // 15: E
         ],
     },
     STATS: {
