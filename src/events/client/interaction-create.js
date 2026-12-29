@@ -3,12 +3,11 @@ const logger = require('../../utils/logger.js');
 
 module.exports = {
     name: 'interactionCreate',
-    async execute(interaction, client) {
+    async execute(interaction) {
 
         if (interaction.isChatInputCommand()) {
-            const { commands } = client;
-            const { commandName } = interaction;
-            const command = commands.get(commandName);
+            const { client, commandName } = interaction;
+            const command = client.commands.get(commandName);
 
             if (!command) return;
 

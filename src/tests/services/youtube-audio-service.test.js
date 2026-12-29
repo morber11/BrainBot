@@ -1,4 +1,3 @@
-const childProcess = require('node:child_process');
 const sinon = require('sinon');
 const proxyquire = require('proxyquire');
 
@@ -13,7 +12,6 @@ describe('YouTube audio service', () => {
 
         youtubeAudioService = proxyquire('../../services/youtube-audio-service.js', {
             'node:child_process': {
-                ...childProcess,
                 execFile: execFileStub,
                 spawn: spawnStub,
             },

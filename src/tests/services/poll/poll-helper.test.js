@@ -65,10 +65,11 @@ describe('poll-helper', () => {
         });
 
         it('shows when the vote ends while active, and not once ended', () => {
-            const args = { question: 'What day?', options, votes: [[], [], []], endsAt };
+            const question = 'What day?';
+            const votes = [[], [], []];
 
-            const active = pollHelper.buildPollContent({ ...args, ended: false });
-            const ended = pollHelper.buildPollContent({ ...args, ended: true });
+            const active = pollHelper.buildPollContent({ question, options, votes, endsAt, ended: false });
+            const ended = pollHelper.buildPollContent({ question, options, votes, endsAt, ended: true });
 
             expect(active).to.include(`<t:${Math.floor(endsAt.getTime() / 1000)}:R>`);
             expect(ended).not.to.include('<t:');

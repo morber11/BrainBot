@@ -99,7 +99,8 @@ describe('reminder-message-service', () => {
     describe('scheduleAlert', () => {
         it('marks the whole reminder complete when its channel was deleted', async () => {
             client.channels.fetch.rejects(Object.assign(new Error('Unknown Channel'), { code: RESTJSONErrorCodes.UnknownChannel }));
-            const reminder = { ...createReminder(15 * 60 * 1000), alertAt: new Date() };
+            const reminder = createReminder(15 * 60 * 1000);
+            reminder.alertAt = new Date();
 
             reminderMessageService.scheduleAlert(client, reminder);
             await clock.tickAsync(0);

@@ -29,7 +29,7 @@ describe('interactionCreate event handler', () => {
         const command = { execute: sinon.stub().rejects(new Error('boom')) };
         const interaction = createInteraction(command, { replied: false });
 
-        await handler.execute(interaction, interaction.client);
+        await handler.execute(interaction);
 
         expect(loggerStub.error).to.have.been.calledOnce;
         expect(interaction.reply).to.have.been.calledOnce;
@@ -39,7 +39,7 @@ describe('interactionCreate event handler', () => {
         const command = { execute: sinon.stub().rejects(new Error('boom')) };
         const interaction = createInteraction(command, { replied: false, deferred: true });
 
-        await handler.execute(interaction, interaction.client);
+        await handler.execute(interaction);
 
         expect(loggerStub.error).to.have.been.calledOnce;
         expect(interaction.editReply).to.have.been.calledOnce;
@@ -50,7 +50,7 @@ describe('interactionCreate event handler', () => {
         const command = { execute: sinon.stub().rejects(new Error('boom')) };
         const interaction = createInteraction(command, { replied: true });
 
-        await handler.execute(interaction, interaction.client);
+        await handler.execute(interaction);
 
         expect(loggerStub.error).to.have.been.calledOnce;
         expect(interaction.reply).not.to.have.been.called;

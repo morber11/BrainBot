@@ -108,7 +108,11 @@ async function recordHiddenVote(reaction, userId) {
     }
 
     if (!votes[optionIndex].includes(userId)) {
-        votes = votes.map((voters, i) => (i === optionIndex ? [...voters, userId] : voters));
+        votes = votes.map((voters, i) => {
+            if (i !== optionIndex) return voters;
+
+            return voters.concat(userId);
+        });
     }
 
     await pollCommandService.saveVotes(poll.id, votes);

@@ -1,11 +1,15 @@
 const Member = require('../dal/models/member.js');
 
 async function findOrCreate(id, options = {}) {
-    return Member.findOrCreate({ where: { id }, ...options });
+    const query = Object.assign({ where: { id } }, options);
+
+    return Member.findOrCreate(query);
 }
 
 async function findOne(id, options = {}) {
-    return Member.findOne({ where: { id }, ...options });
+    const query = Object.assign({ where: { id } }, options);
+
+    return Member.findOne(query);
 }
 
 async function findAll(options = {}) {

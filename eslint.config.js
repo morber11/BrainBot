@@ -1,6 +1,12 @@
 const js = require('@eslint/js');
 const globals = require('globals');
 
+const testGlobals = {
+    expect: 'readonly',
+    sinon: 'readonly',
+    proxyquire: 'readonly',
+};
+
 module.exports = [
     {
         ignores: [
@@ -15,13 +21,7 @@ module.exports = [
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: 'commonjs',
-            globals: {
-                ...globals.node,
-                ...globals.mocha,
-                expect: 'readonly',
-                sinon: 'readonly',
-                proxyquire: 'readonly',
-            },
+            globals: Object.assign({}, globals.node, globals.mocha, testGlobals),
         },
         rules: {
             'no-console': ['error', { allow: ['warn', 'error', 'info'] }],
