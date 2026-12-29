@@ -49,7 +49,7 @@ module.exports = (client) => {
             });
         });
 
-        const rest = new REST({ version: '9' }).setToken(BOT_TOKEN);
+        const rest = new REST().setToken(BOT_TOKEN);
 
         try {
             logger.info("Started refreshing application (/) commands.");
