@@ -1,5 +1,4 @@
 const Keyword = require('../models/keyword.js');
-const retryOperation = require('../../utils/retry.js');
 
 const keywords = [
     { type: "despair", value: 1, name: "despair" },
@@ -52,15 +51,13 @@ const keywords = [
 
 async function up() {
     for (const obj of keywords) {
-        await retryOperation(() =>
-            Keyword.findOrCreate({
-                where: {
-                    name: obj.name,
-                    type: obj.type,
-                    value: obj.value
-                }
-            })
-        );
+        await Keyword.findOrCreate({
+            where: {
+                name: obj.name,
+                type: obj.type,
+                value: obj.value
+            }
+        });
     }
 }
 
