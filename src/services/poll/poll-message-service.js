@@ -26,7 +26,8 @@ async function fetchVotes(message, options, botUserId) {
         }
 
         const users = await reaction.users.fetch();
-        votes.push(users.filter(user => user.id !== botUserId).map(user => user.id));
+        const voters = users.filter(user => user.id !== botUserId);
+        votes.push(voters.map(voter => voter.id));
     }
 
     return votes;

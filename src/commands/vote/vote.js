@@ -29,7 +29,8 @@ async function pickEmojis(guild, useServerEmojis) {
 
     const configured = configuredIds.map(id => usable.get(id)).filter(Boolean);
 
-    const others = usable.filter(emoji => !configuredIds.includes(emoji.id)).random(usable.size);
+    const unconfigured = usable.filter(emoji => !configuredIds.includes(emoji.id));
+    const others = unconfigured.random(unconfigured.size);
 
     const serverEmojis = configured.concat(others).map(emoji => emoji.toString());
 

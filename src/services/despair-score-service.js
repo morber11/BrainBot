@@ -1,15 +1,18 @@
 function calculateDespairChange({ content, keywords, currentCount }) {
-    const keywordValues = new Map(keywords.map((keyword) => [
-        keyword.name,
-        keyword.value !== null && keyword.value !== undefined ? keyword.value : 1,
-    ]));
+    const keywordValues = new Map();
 
+    for (const keyword of keywords) {
+        keywordValues.set(keyword.name, keyword.value ?? 1);
+    }
+
+    const words = content.toLowerCase().split(' ');
     let delta = 0;
-    content.toLowerCase().split(' ').forEach((word) => {
+
+    for (const word of words) {
         if (keywordValues.has(word)) {
             delta += keywordValues.get(word);
         }
-    });
+    }
 
     return {
         delta,

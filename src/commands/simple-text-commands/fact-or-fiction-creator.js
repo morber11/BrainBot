@@ -36,10 +36,13 @@ module.exports = {
             await factOrFictionService.update(factOrFictionEntry.id, outcome.value);
         }
 
-        const imgPath = pathUtility.getMediaFilePath(
-            'images',
-            outcome.value === CONSTANTS.FACT_OR_FICTION.VALUES.FACT ? 'fact/fact.gif' : 'fiction/fiction.gif',
-        );
+        let imageName = 'fiction/fiction.gif';
+
+        if (outcome.value === CONSTANTS.FACT_OR_FICTION.VALUES.FACT) {
+            imageName = 'fact/fact.gif';
+        }
+
+        const imgPath = pathUtility.getMediaFilePath('images', imageName);
 
         const attachment = new AttachmentBuilder(imgPath);
 

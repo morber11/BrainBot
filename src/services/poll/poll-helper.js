@@ -20,7 +20,7 @@ function buildChart(options, votes) {
     const total = votes.reduce((sum, voters) => sum + voters.length, 0);
     const topCount = getTopCount(votes);
 
-    return options.map((option, i) => {
+    const lines = options.map((option, i) => {
         const count = votes[i].length;
         const share = total === 0 ? 0 : count / total;
 
@@ -33,7 +33,9 @@ function buildChart(options, votes) {
         const bar = BAR_FILLED.repeat(filled) + BAR_EMPTY.repeat(CONSTANTS.POLL.BAR_LENGTH - filled);
 
         return `${option.emoji} \`${bar}\` ${count} (${Math.round(share * 100)}%) ${option.label}`;
-    }).join('\n');
+    });
+
+    return lines.join('\n');
 }
 
 function buildPollContent({ question, options, votes, endsAt, ended }) {
