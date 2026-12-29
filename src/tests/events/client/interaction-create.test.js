@@ -5,13 +5,14 @@ describe('interactionCreate event handler', () => {
     let handler;
     let loggerStub;
 
-    function createInteraction(command, { replied }) {
+    function createInteraction(command, { replied, deferred = false }) {
         return {
             isChatInputCommand: () => true,
             commandName: 'test',
             replied,
-            deferred: false,
+            deferred,
             reply: sinon.stub().resolves(),
+            editReply: sinon.stub().resolves(),
             client: { commands: new Map([['test', command]]) },
         };
     }
@@ -32,6 +33,17 @@ describe('interactionCreate event handler', () => {
 
         expect(loggerStub.error).to.have.been.calledOnce;
         expect(interaction.reply).to.have.been.calledOnce;
+    });
+
+    it('tells the user when a command fails after deferring', async () => {
+        const command = { execute: sinon.stub().rejects(new Error('boom')) };
+        const interaction = createInteraction(command, { replied: false, deferred: true });
+
+        await handler.execute(interaction, interaction.client);
+
+        expect(loggerStub.error).to.have.been.calledOnce;
+        expect(interaction.editReply).to.have.been.calledOnce;
+        expect(interaction.reply).not.to.have.been.called;
     });
 
     it('only logs when a command fails after it already responded', async () => {
