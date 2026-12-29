@@ -20,7 +20,7 @@ module.exports = {
                 // otherwise it'll loop forever in errs
                 if (interaction.replied) return;
 
-                const content = 'Something went wrong while executing this command';
+                const content = err.userMessage ?? 'Something went wrong while executing this command';
 
                 if (interaction.deferred) {
                     await interaction.editReply(content);
