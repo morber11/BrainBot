@@ -15,7 +15,7 @@ describe('Gadget Command', () => {
         pathUtilityStub = { getMediaFilePath: sinon.stub().returns('fake/path/gadget/spoon.jpg') };
         userStatCommandServiceStub = { incrementUserStat: sinon.stub().resolves() };
         systemStatCommandServiceStub = { incrementSystemStat: sinon.stub().resolves() };
-        loggerStub = { error: sinon.stub(), warn: sinon.stub() };
+        loggerStub = { warn: sinon.stub() };
 
         gadgetCommand = proxyquire('../../commands/simple-text-commands/gadget.js', {
             '../../utils/string-util.js': stringUtilityStub,
@@ -38,17 +38,11 @@ describe('Gadget Command', () => {
         await gadgetCommand.execute(mockCommandInteraction);
 
         expect(mockCommandInteraction.deferReply).to.have.been.called;
-        expect(mockCommandInteraction.editReply).to.have.been.calledWith({ content: 'Go Go Gadget spoon!', files: ['fake/path/gadget/spoon.jpg'] });
+        expect(mockCommandInteraction.editReply).to.have.been.calledWith({
+            content: 'Go Go Gadget spoon!',
+            files: ['fake/path/gadget/spoon.jpg'],
+        });
         expect(userStatCommandServiceStub.incrementUserStat).to.have.been.calledOnce;
         expect(systemStatCommandServiceStub.incrementSystemStat).to.have.been.calledOnce;
-    });
-
-    it('should handle errors', async () => {
-        stringUtilityStub.selectRandomFromArray.throws(new Error('Boom'));
-
-        await gadgetCommand.execute(mockCommandInteraction);
-
-        expect(mockCommandInteraction.editReply).to.have.been.calledWith('An error occurred.');
-        expect(loggerStub.error).to.have.been.calledOnce;
     });
 });

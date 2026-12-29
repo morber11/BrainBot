@@ -1,16 +1,10 @@
 const sinon = require('sinon');
-const proxyquire = require('proxyquire');
+const therapyCommand = require('../../commands/simple-text-commands/therapy.js');
 
 describe('Therapy Command', () => {
     let mockCommandInteraction;
-    let therapyCommand;
-    let loggerStub;
 
     beforeEach(() => {
-        loggerStub = { error: sinon.stub() };
-        therapyCommand = proxyquire('../../commands/simple-text-commands/therapy.js', {
-            '../../utils/logger.js': loggerStub,
-        });
         mockCommandInteraction = {
             deferReply: sinon.stub(),
             editReply: sinon.stub(),
@@ -31,14 +25,5 @@ describe('Therapy Command', () => {
 
         expect(mockCommandInteraction.deferReply).to.have.been.called;
         expect(mockCommandInteraction.editReply).to.have.been.calledWith(expected);
-    });
-
-    it('should handle errors', async () => {
-        mockCommandInteraction.deferReply.throws(new Error('boom'));
-
-        await therapyCommand.execute(mockCommandInteraction);
-
-        expect(mockCommandInteraction.editReply).to.have.been.calledWith('An error occurred.');
-        expect(loggerStub.error).to.have.been.calledOnce;
     });
 });

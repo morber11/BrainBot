@@ -69,7 +69,6 @@ const CONSTANTS = {
     },
     STATS: {
         PATRIOT_ACT: "patriot_act",
-        PATRIOT_ACT_FRIENDLY: "salutes given",
         SALUTES_GIVEN: "salutes_given",
         SALUTES_GIVEN_FRIENDLY: "country pride shown",
         RAVEN: "raven",

@@ -15,8 +15,6 @@ function getAskText(messageOrInteraction) {
 const COOLDOWN_MS = 48 * 60 * 60 * 1000;
 const CHANCE = 20000;
 
-// similar logic used in message-create event
-// consisder making more generic later
 const lastTriggerTimestamps = new Map();
 
 function shouldReply(guildId) {
@@ -33,6 +31,7 @@ function shouldReply(guildId) {
     }
 
     lastTriggerTimestamps.set(guildId, now);
+
     return true;
 }
 
@@ -61,6 +60,7 @@ async function chanceToSend(messageOrInteraction) {
 async function forceSend(messageOrInteraction) {
     try {
         await statService.incrementSystemStat(CONSTANTS.STATS.DIDNT_ASK, CONSTANTS.STATS.DIDNT_ASK_FRIENDLY, 1);
+
         const text = getAskText(messageOrInteraction);
         await messageOrInteraction.reply(text);
 

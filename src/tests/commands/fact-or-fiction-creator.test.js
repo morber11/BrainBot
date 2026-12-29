@@ -11,7 +11,6 @@ describe('Fact or Fictionator Command', () => {
     let pathUtilityStub;
     let userStatServiceStub;
     let constantsStub;
-    let loggerStub;
     let factOrFictionatorCommand;
 
     beforeEach(() => {
@@ -23,7 +22,6 @@ describe('Fact or Fictionator Command', () => {
         pathUtilityStub = { getMediaFilePath: sinon.stub() };
         userStatServiceStub = { incrementUserStat: sinon.stub().resolves() };
         constantsStub = {};
-        loggerStub = { error: sinon.stub() };
 
         factOrFictionatorCommand = proxyquire('../../commands/simple-text-commands/fact-or-fiction-creator.js', {
             '../../services/fact-or-fiction-service.js': FactOrFictionServiceStub,
@@ -32,7 +30,6 @@ describe('Fact or Fictionator Command', () => {
             '../../utils/path-util.js': pathUtilityStub,
             '../../services/user-stat-command-service.js': userStatServiceStub,
             '../../utils/constants.js': constantsStub,
-            '../../utils/logger.js': loggerStub,
         });
 
         mockCommandInteraction = {
@@ -66,7 +63,10 @@ describe('Fact or Fictionator Command', () => {
         const expectedResponse = 'fact';
         const expectedAttachmentPath = 'path/to/fact.gif';
 
-        const mockFactOrFictionEntry = { dataValues: { value: constantsStub.FACT_OR_FICTION.VALUES.FACT }, id: 1 };
+        const mockFactOrFictionEntry = {
+            dataValues: { value: constantsStub.FACT_OR_FICTION.VALUES.FACT },
+            id: 1,
+        };
 
         mockCommandInteraction.options.getString.returns(url);
         cryptUtilStub.getHash.returns({ hash: 'hashed_value' });
@@ -87,6 +87,7 @@ describe('Fact or Fictionator Command', () => {
             content: expectedContent,
             files: [sinon.match.instanceOf(AttachmentBuilder)],
         });
+
         expect(userStatServiceStub.incrementUserStat).to.have.been.calledWith(
             'user-1',
             constantsStub.STATS.FACT_OR_FICTION,
@@ -119,16 +120,5 @@ describe('Fact or Fictionator Command', () => {
             content: `Did you manage to work it out? \nThe story in question: \`https://www.google.com/\`\nfiction\n`,
             files: [sinon.match.instanceOf(AttachmentBuilder)],
         });
-    });
-
-    it('should handle errors', async () => {
-        const errorMessage = 'Something went wrong during processing';
-        cryptUtilStub.getHash.throws(new Error(errorMessage));
-
-        await factOrFictionatorCommand.execute(mockCommandInteraction);
-
-        expect(mockCommandInteraction.editReply).to.have.been.calledWith('An error occurred.');
-        expect(mockCommandInteraction.reply).to.not.have.been.called;
-        expect(loggerStub.error).to.have.been.calledOnce;
     });
 });

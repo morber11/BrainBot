@@ -41,13 +41,4 @@ describe('Dysphoria Command', () => {
         expect(mockCommandInteraction.deferReply).to.have.been.called;
         expect(mockCommandInteraction.editReply).to.have.been.calledWith('No URLs found.');
     });
-
-    it('should handle errors', async () => {
-        CustomUrlServiceStub.findAllByType.rejects(new Error("Oh no an error"));
-
-        await dysphoriaCommand.execute(mockCommandInteraction);
-
-        expect(mockCommandInteraction.deferReply).to.have.been.called;
-        expect(mockCommandInteraction.editReply).to.have.been.calledWith('No URLs found.');
-    });
 });

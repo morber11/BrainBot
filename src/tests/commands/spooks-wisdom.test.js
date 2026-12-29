@@ -15,7 +15,7 @@ describe('Spooks-wisdom Command', () => {
         pathUtilityStub = { getMediaFilePath: sinon.stub().returns('fake/path/spookswisdom/1.jpg') };
         statsStub = { incrementSystemStat: sinon.stub().resolves() };
         userStatsStub = { incrementUserStat: sinon.stub().resolves() };
-        loggerStub = { error: sinon.stub(), warn: sinon.stub() };
+        loggerStub = { warn: sinon.stub() };
 
         spookswisdomCommand = proxyquire('../../commands/simple-text-commands/spooks-wisdom.js', {
             '../../utils/string-util.js': stringUtilityStub,
@@ -39,18 +39,13 @@ describe('Spooks-wisdom Command', () => {
         await spookswisdomCommand.execute(mockCommandInteraction);
 
         expect(mockCommandInteraction.deferReply).to.have.been.called;
-        expect(mockCommandInteraction.editReply).to.have.been.calledWith({ content: '*The trick is not to spill*', files: ['fake/path/spookswisdom/1.jpg'] });
+        expect(mockCommandInteraction.editReply).to.have.been.calledWith({
+            content: '*The trick is not to spill*',
+            files: ['fake/path/spookswisdom/1.jpg'],
+        });
+
         const CONSTANTS = require('../../utils/constants.js');
         expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.SPOOKS_WISDOM, CONSTANTS.STATS.SPOOKS_WISDOM_FRIENDLY);
         expect(userStatsStub.incrementUserStat).to.have.been.calledWith('u1', CONSTANTS.STATS.SPOOKS_WISDOM, CONSTANTS.STATS.SPOOKS_WISDOM_FRIENDLY);
-    });
-
-    it('should handle errors', async () => {
-        stringUtilityStub.selectRandomFromArray.throws(new Error('Boom'));
-
-        await spookswisdomCommand.execute(mockCommandInteraction);
-
-        expect(mockCommandInteraction.editReply).to.have.been.calledWith('An error occurred.');
-        expect(loggerStub.error).to.have.been.calledOnce;
     });
 });

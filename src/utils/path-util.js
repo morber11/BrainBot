@@ -1,7 +1,7 @@
 const path = require('node:path');
 
 module.exports = {
-    getMediaFilePath(dir, type, media) {
-        return path.join(dir, '..', '..', 'media', type, media);
+    getMediaFilePath(type, media) {
+        return path.join(__dirname, '..', 'media', type, media);
     },
 };

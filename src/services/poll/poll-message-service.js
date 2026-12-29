@@ -228,10 +228,14 @@ function schedulePollEnd(client, poll) {
     scheduledEnds.add(poll.id);
 
     // a poll already past its end time closes straight away
-    setTimeout(() => {
-        endPollSafely(client, poll)
-            .catch(err => logger.error('failed to close poll', { pollId: poll.id, err }))
-            .finally(() => scheduledEnds.delete(poll.id));
+    setTimeout(async () => {
+        try {
+            await endPollSafely(client, poll);
+        } catch (err) {
+            logger.error('failed to close poll', { pollId: poll.id, err });
+        } finally {
+            scheduledEnds.delete(poll.id);
+        }
     }, Math.max(delay, 0));
 }
 

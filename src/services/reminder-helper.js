@@ -31,10 +31,12 @@ function parseDuration(value, now) {
     if (!match) return null;
 
     const amount = Number(match[1]);
-    if (Number.isNaN(amount) || amount <= 0) return null;
+    if (amount <= 0) return null;
 
     const unit = match[2] || 'h';
-    return new Date(now.getTime() + amount * DURATION_MULTIPLIERS[unit]);
+    const date = new Date(now.getTime() + amount * DURATION_MULTIPLIERS[unit]);
+
+    return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function parseIso(value) {

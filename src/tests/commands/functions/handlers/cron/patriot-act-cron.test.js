@@ -91,17 +91,28 @@ describe('patriot act', () => {
         sinon.assert.calledWithExactly(statsUtilStub.incrementSystemStat, CONSTANTS.STATS.PATRIOT_ACT);
     });
 
-    it('should handle errors gracefully', async () => {
+    it('still salutes the other guilds when one fails', async () => {
         const cronJob = patriotAct(mockClient);
-        const mockGuild = { channels: { cache: { find: () => { throw new Error('Test Error'); } } } };
+        const failingSend = sinon.stub().rejects(new Error('Missing Permissions'));
 
-        mockGuildsCacheValues.returns([mockGuild]);
+        const createGuild = (id, send) => {
+            const channel = { type: 0, name: 'general', send };
+            return { id, channels: { cache: { find: (pred) => [channel].find(pred) } } };
+        };
+
+        mockGuildsCacheValues.returns([
+            createGuild('g1', mockSend),
+            createGuild('g2', failingSend),
+            createGuild('g3', mockSend),
+        ]);
 
         const p = cronJob.fireOnTick();
         await clock.tickAsync(CONSTANTS.CRON.PATRIOT_ACT_DELAY_PERIOD);
         await p;
 
-        sinon.assert.calledWithMatch(loggerStub.error, 'Error fetching servers or sending message:', sinon.match.instanceOf(Error));
-        sinon.assert.notCalled(statsUtilStub.incrementSystemStat);
+        sinon.assert.calledTwice(mockSend);
+        sinon.assert.calledTwice(statsUtilStub.incrementSystemStat);
+        sinon.assert.calledOnce(loggerStub.error);
+        sinon.assert.calledWithMatch(loggerStub.error, sinon.match.string, { guildId: 'g2', err: sinon.match.instanceOf(Error) });
     });
 });

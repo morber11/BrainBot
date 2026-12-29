@@ -1,4 +1,4 @@
-function buildTable(entries) {
+function generateStatsTable(entries) {
     const header = { label: 'Command', value: 'Times run' };
     const maxLabel = Math.max(header.label.length, ...entries.map(e => e.label.length));
     const maxValue = Math.max(header.value.length, ...entries.map(e => e.value.length));
@@ -7,25 +7,12 @@ function buildTable(entries) {
     let t = '';
     t += `${pad(header.label, maxLabel)} | ${pad(header.value, maxValue)}\n`;
     t += `${'-'.repeat(maxLabel)}-|-${'-'.repeat(maxValue)}\n`;
+
     entries.forEach(e => {
         t += `${pad(e.label, maxLabel)} | ${pad(e.value, maxValue)}\n`;
     });
+
     return t;
 }
 
-function addStatEntry(item) {
-    if ('label' in item && 'value' in item) {
-        return { label: item.label, value: String(item.value) };
-    }
-
-    throw new Error('Invalid stat entry');
-}
-
-function generateStatsTable(entries) {
-    return buildTable(entries);
-}
-
-module.exports = {
-    addStatEntry,
-    generateStatsTable,
-};
+module.exports = { generateStatsTable };

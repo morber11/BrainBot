@@ -30,7 +30,7 @@ module.exports = {
 
         await interaction.reply(message);
 
-        const userId = interaction.user && interaction.user.id;
+        const userId = interaction.user.id;
         await userStatCommandService.incrementUserStat(userId, CONSTANTS.STATS.BRAIN, CONSTANTS.STATS.BRAIN_FRIENDLY);
     }
 };

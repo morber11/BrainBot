@@ -19,12 +19,16 @@ module.exports = {
 
                 // if already replied, don't spam more replies
                 // otherwise it'll loop forever in errs
-                if (interaction.replied || interaction.deferred) return;
+                if (interaction.replied) return;
 
-                await interaction.reply({
-                    content: `Something went wrong while executing this command`,
-                    flags: MessageFlags.Ephemeral,
-                });
+                const content = 'Something went wrong while executing this command';
+
+                if (interaction.deferred) {
+                    await interaction.editReply(content);
+                    return;
+                }
+
+                await interaction.reply({ content, flags: MessageFlags.Ephemeral });
             }
         }
     }

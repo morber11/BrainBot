@@ -21,33 +21,31 @@ function evaluateAskResponse({ content, roll }) {
     const original = content || '';
     const normalized = original.toLowerCase();
 
-    if (normalized.includes("i didn't ask")) return { replyText: null };
-    if (isQuestion(normalized)) return { replyText: null };
-
-    const trimmed = original.trim();
-    const isLong = trimmed.length > LONG_MESSAGE_THRESHOLD;
-    const match = original.match(/^\s*i\s+\S+([\s\S]*)$/i);
-    const isLeading = Boolean(match);
-    const isKeyword = normalized.includes('ask') || normalized.includes('i did');
-
-    if (!(isLong || isLeading || isKeyword)) return { replyText: "i didn't ask" };
-
-    const optionalCount = (isLong ? 1 : 0) + (isLeading ? 1 : 0);
-    const baseWeight = 100 - (optionalCount * 10);
-
-    if (roll < baseWeight) return { replyText: "i didn't ask" };
-
-    let remainderRoll = roll - baseWeight;
-    if (isLong) {
-        if (remainderRoll < 10) return { replyText: "that's a lot of words to not ask" };
-        remainderRoll -= 10;
+    if (normalized.includes("i didn't ask") || isQuestion(normalized)) {
+        return { replyText: null };
     }
 
-    if (isLeading) {
-        if (remainderRoll < 10) {
-            const remainder = match[1] || '';
-            return { replyText: "i didn't ask" + remainder };
+    const isLong = original.trim().length > LONG_MESSAGE_THRESHOLD;
+    const leadingMatch = original.match(/^\s*i\s+\S+([\s\S]*)$/i);
+
+    if (isLong && leadingMatch) {
+        if (roll < 80) {
+            return { replyText: "i didn't ask" };
         }
+
+        if (roll < 90) {
+            return { replyText: "that's a lot of words to not ask" };
+        }
+
+        return { replyText: "i didn't ask" + leadingMatch[1] };
+    }
+
+    if (isLong && roll >= 90) {
+        return { replyText: "that's a lot of words to not ask" };
+    }
+
+    if (leadingMatch && roll >= 90) {
+        return { replyText: "i didn't ask" + leadingMatch[1] };
     }
 
     return { replyText: "i didn't ask" };
