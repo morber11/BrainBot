@@ -17,7 +17,7 @@ function getEndsAt(expiresIn, now) {
 
 // configured emojis first
 // then the server's other emojis
-// then regional numbers for any answers left over
+// then the default emojis for any answers left over
 async function pickEmojis(guild, useServerEmojis) {
     if (!useServerEmojis) {
         return CONSTANTS.POLL.EMOJIS;
@@ -32,13 +32,23 @@ async function pickEmojis(guild, useServerEmojis) {
     
     const serverEmojis = configured.concat(others).map(emoji => emoji.toString());
 
-    return CONSTANTS.POLL.EMOJIS.map((number, i) => serverEmojis[i] ?? number);
+    return CONSTANTS.POLL.EMOJIS.map((defaultEmoji, i) => serverEmojis[i] ?? defaultEmoji);
 }
 
 function isValidAnswerList(labels) {
     return labels.length >= voteForm.MIN_ANSWERS
         && labels.length <= voteForm.MAX_ANSWERS
         && labels.every(label => label.length <= CONSTANTS.POLL.MAX_ANSWER_LENGTH);
+}
+
+// a tie between every answer is the longest message a poll can post
+// 100 voters each leaves room for three digit vote counts
+function fitsInMessage(question, options) {
+    const voters = Array(100).fill('voter');
+    const tiedVotes = options.map(() => voters);
+    const longestMessage = pollHelper.buildResultsMessage({ question, options, votes: tiedVotes });
+
+    return longestMessage.length <= CONSTANTS.POLL.MESSAGE_CHAR_LIMIT;
 }
 
 module.exports = {
@@ -83,6 +93,14 @@ module.exports = {
 
         const emojis = await pickEmojis(submission.guild, form.useServerEmojis);
         const options = form.labels.map((label, i) => ({ label, emoji: emojis[i] }));
+
+        if (!fitsInMessage(form.question, options)) {
+            await submission.reply({
+                content: 'That poll is too long to fit in one message, please shorten the question or answers',
+                flags: MessageFlags.Ephemeral,
+            });
+            return;
+        }
 
         const emptyVotes = options.map(() => []);
 

@@ -151,10 +151,19 @@ describe('Vote command', () => {
         expect(mockMessage.react.args.map(args => args[0])).to.deep.equal(CONSTANTS.POLL.EMOJIS.slice(0, 3));
     });
 
+    it('gives each answer its own emoji in a 15 answer poll', async () => {
+        submitForm('What day?', Array.from({ length: 15 }, (_, i) => `Day ${i}`).join('\n'));
+
+        await voteCommand.execute(mockInteraction);
+
+        expect(new Set(savedEmojis()).size).to.equal(15);
+    });
+
     const invalidAnswers = {
         'only one answer': 'Monday',
         'more answers than emojis': Array.from({ length: CONSTANTS.POLL.EMOJIS.length + 1 }, (_, i) => `Day ${i}`).join('\n'),
         'an answer that is too long': `Monday\n${'x'.repeat(CONSTANTS.POLL.MAX_ANSWER_LENGTH + 1)}`,
+        'answers that would not fit in the results if they all tied': Array(15).fill('x'.repeat(60)).join('\n'),
     };
 
     for (const [description, answers] of Object.entries(invalidAnswers)) {
