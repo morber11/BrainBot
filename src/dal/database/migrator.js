@@ -2,25 +2,36 @@ const fs = require('fs');
 const path = require('path');
 const logger = require('../../utils/logger.js');
 
+// files without a number prefix run last
+function getMigrationOrder(file) {
+    const match = file.match(/^(\d+)-/);
+
+    if (!match) {
+        return Number.MAX_SAFE_INTEGER;
+    }
+
+    return parseInt(match[1], 10);
+}
+
+function compareMigrationFiles(a, b) {
+    const orderA = getMigrationOrder(a);
+    const orderB = getMigrationOrder(b);
+
+    if (orderA !== orderB) {
+        return orderA - orderB;
+    }
+
+    return a.localeCompare(b);
+}
+
 async function run() {
     try {
         logger.info('Starting migrations...');
 
         const migrationsDir = path.join(__dirname, '..', 'migrations');
-        const migrationFiles = fs.readdirSync(migrationsDir)
-            .filter(f => f.endsWith('.js'))
-            .map(f => {
-                const match = f.match(/^(\d+)-/);
-                return { file: f, order: match ? parseInt(match[1], 10) : Number.MAX_SAFE_INTEGER };
-            })
-            .sort((a, b) => {
-                if (a.order !== b.order) {
-                    return a.order - b.order;
-                }
+        const migrationFiles = fs.readdirSync(migrationsDir).filter(file => file.endsWith('.js'));
 
-                return a.file.localeCompare(b.file);
-            })
-            .map(x => x.file);
+        migrationFiles.sort(compareMigrationFiles);
 
         if (migrationFiles.length === 0) {
             logger.info('No migration files found.');

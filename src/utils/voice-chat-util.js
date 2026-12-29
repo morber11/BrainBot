@@ -2,7 +2,7 @@ const { joinVoiceChannel, createAudioPlayer, createAudioResource, AudioPlayerSta
 const { createYouTubeAudioStream } = require('../services/youtube-audio-service.js');
 const logger = require('./logger.js');
 
-const DEFAULT_IDLE_TIMEOUT_MS = process.env.VOICE_IDLE_TIMEOUT_MS ? parseInt(process.env.VOICE_IDLE_TIMEOUT_MS, 10) : 30000;
+const DEFAULT_IDLE_TIMEOUT_MS = parseInt(process.env.VOICE_IDLE_TIMEOUT_MS || '30000', 10);
 const activeConnections = new Map();
 
 function isValidAudioUrl(url) {

@@ -16,12 +16,17 @@ function formatEmojiList(emojis) {
 // emojis the bot can use are kept in order (repeats once), everything else is skipped
 function parseEmojiList(text, usableEmojis) {
     const emojis = [];
-    const skipped = text.replace(EMOJI_PATTERN, ' ').split(/\s+/).filter(Boolean);
+    const textWithoutEmojis = text.replace(EMOJI_PATTERN, ' ');
+    const skipped = textWithoutEmojis.split(/\s+/).filter(Boolean);
 
     for (const [token, , id, typedName] of text.matchAll(EMOJI_PATTERN)) {
-        const emoji = id
-            ? usableEmojis.get(id)
-            : usableEmojis.find(serverEmoji => serverEmoji.name === typedName);
+        let emoji;
+
+        if (id) {
+            emoji = usableEmojis.get(id);
+        } else {
+            emoji = usableEmojis.find(serverEmoji => serverEmoji.name === typedName);
+        }
 
         if (!emoji) {
             skipped.push(token);

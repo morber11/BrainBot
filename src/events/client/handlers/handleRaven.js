@@ -16,7 +16,7 @@ module.exports = async function handleRaven(message) {
         const guildKey = message.guildId || 'dm';
         const lastForGuild = lastRavenByGuild.get(guildKey);
 
-        const choices = lastForGuild ? ravenImages.filter(img => img !== lastForGuild) : ravenImages;
+        const choices = ravenImages.filter(img => img !== lastForGuild);
         const selection = stringUtility.selectRandomFromArray(choices);
 
         lastRavenByGuild.set(guildKey, selection);

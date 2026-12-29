@@ -11,8 +11,8 @@ const env = require('../../utils/env.js');
 module.exports = (client) => {
     client.handleCrons = async () => {
 
-        const candidateTZ = process.env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone || 'GMT';
-        let TIMEZONE = candidateTZ;
+        const { timeZone: systemTimeZone } = Intl.DateTimeFormat().resolvedOptions();
+        let TIMEZONE = process.env.TZ || systemTimeZone || 'GMT';
 
         if (!isValidTimeZone(TIMEZONE)) {
             logger.warn(`Invalid timezone '${TIMEZONE}' specified; defaulting to GMT`);
