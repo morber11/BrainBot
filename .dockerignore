@@ -1,11 +1,14 @@
 node_modules
+.git
 npm-debug.log
 .DS_Store
 .env
 /dist
 /build
 coverage
-tests
+src/tests
+test
+src/dal/database/database.sqlite
 .vscode
 .idea
 
