@@ -18,7 +18,11 @@
     "author": "morber",
     "license": "ISC",
     "overrides": {
-        "uuid": "^11.1.1"
+        "uuid": "^11.1.1",
+        "tar": "8.2.2",
+        "glob": "14.0.9",
+        "minimatch": "11.0.30",
+        "node-gyp": "13.2.0"
     },
     "dependencies": {
         "@discordjs/voice": "^0.19.2",
