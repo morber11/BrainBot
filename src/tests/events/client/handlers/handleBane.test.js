@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const sinon = require('sinon');
 const proxyquire = require('proxyquire');
 const CONSTANTS = require('../../../../utils/constants.js');
@@ -6,17 +8,14 @@ describe('handleBane handler', () => {
     let handleBane;
     let statsStub;
     let mathStub;
-    let pathStub;
 
     beforeEach(() => {
         statsStub = { incrementSystemStat: sinon.stub().resolves() };
         mathStub = { getRandomInt: sinon.stub() };
-        pathStub = { getMediaFilePath: sinon.stub().returns('fake/path/bane.jpeg') };
 
         handleBane = proxyquire('../../../../events/client/handlers/handleBane.js', {
             '../../../services/system-stat-command-service.js': statsStub,
             '../../../utils/math-util.js': mathStub,
-            '../../../utils/path-util.js': pathStub,
         });
     });
 
@@ -27,7 +26,10 @@ describe('handleBane handler', () => {
         await handleBane(message);
 
         expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.BANE);
-        expect(message.reply).to.have.been.calledWith({ files: ['fake/path/bane.jpeg'] });
+
+        const [image] = message.reply.firstCall.args[0].files;
+        expect(path.basename(image)).to.equal('bane.jpeg');
+        expect(fs.existsSync(image)).to.equal(true);
     });
 
     it('does not reply when chance fails', async () => {
@@ -59,7 +61,6 @@ describe('handleBane handler', () => {
         handleBane = proxyquire('../../../../events/client/handlers/handleBane.js', {
             '../../../services/system-stat-command-service.js': statsStub,
             '../../../utils/math-util.js': mathStub,
-            '../../../utils/path-util.js': pathStub,
         });
 
         const message = { content: 'tell me about bane', guildId: 'g4', channelId: 'c4', id: 'm4', author: { id: 'u4' }, reply: sinon.stub().resolves() };

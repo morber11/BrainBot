@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const sinon = require('sinon');
 const proxyquire = require('proxyquire');
 const CONSTANTS = require('../../../../utils/constants.js');
@@ -5,15 +7,12 @@ const CONSTANTS = require('../../../../utils/constants.js');
 describe('handleJigsaw handler', () => {
     let handleJigsaw;
     let statsStub;
-    let pathStub;
 
     beforeEach(() => {
         statsStub = { incrementSystemStat: sinon.stub().resolves() };
-        pathStub = { getMediaFilePath: sinon.stub().returns('fake/path/jigsaw.jpg') };
 
         handleJigsaw = proxyquire('../../../../events/client/handlers/handleJigsaw.js', {
             '../../../services/system-stat-command-service.js': statsStub,
-            '../../../utils/path-util.js': pathStub,
         });
     });
 
@@ -23,6 +22,9 @@ describe('handleJigsaw handler', () => {
         await handleJigsaw(message);
 
         expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.JIGSAW);
-        expect(message.reply).to.have.been.calledWith({ files: ['fake/path/jigsaw.jpg'] });
+
+        const [image] = message.reply.firstCall.args[0].files;
+        expect(path.basename(image)).to.equal('jigsaw.jpg');
+        expect(fs.existsSync(image)).to.equal(true);
     });
 });
