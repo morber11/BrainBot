@@ -1,5 +1,6 @@
 const sinon = require('sinon');
 const proxyquire = require('proxyquire');
+const { ChannelType, Collection } = require('discord.js');
 const CONSTANTS = require('../../../../../utils/constants');
 
 describe('patriot act', () => {
@@ -41,16 +42,19 @@ describe('patriot act', () => {
         sinon.restore();
     });
 
-    it('should send message to target channel when found', async () => {
+    function createGuild(id, channels) {
+        const textChannels = channels.map(({ name, send }) => [name, { name, send, type: ChannelType.GuildText }]);
+
+        return { id, channels: { cache: new Collection(textChannels) } };
+    }
+
+    it('should prefer the target channel over other matching channels', async () => {
         const cronJob = patriotAct(mockClient);
-        const mockChannel = { type: 0, name: '2fort', send: mockSend };
+        const botChannelSend = sinon.stub();
 
-        const mockGuild = {
-            id: 'g1',
-            channels: { cache: { find: (pred) => [mockChannel].find(pred) } },
-        };
-
-        mockGuildsCacheValues.returns([mockGuild]);
+        mockGuildsCacheValues.returns([
+            createGuild('g1', [{ name: 'bot', send: botChannelSend }, { name: '2fort', send: mockSend }]),
+        ]);
 
         const p = cronJob.fireOnTick();
         await clock.tickAsync(CONSTANTS.CRON.PATRIOT_ACT_DELAY_PERIOD);
@@ -58,6 +62,7 @@ describe('patriot act', () => {
 
         sinon.assert.calledOnce(mockSend);
         sinon.assert.calledWithExactly(mockSend, 'o7');
+        sinon.assert.notCalled(botChannelSend);
         sinon.assert.calledOnce(responseWindowUtilStub.start);
         sinon.assert.calledWithExactly(responseWindowUtilStub.start, CONSTANTS.RESPONSE_WINDOW.SALUTE, 'g1', 60000);
         sinon.assert.calledOnce(statsUtilStub.incrementSystemStat);
@@ -67,22 +72,17 @@ describe('patriot act', () => {
 
     it('should fall back to "bot/general" channel if specified channel is not found', async () => {
         const cronJob = patriotAct(mockClient);
-        const mockBotChannel = { type: 0, name: 'bot', send: mockSend };
-        let call = 0;
-        const findFn = (pred) => {
-            call += 1;
-            if (call === 1) return null;
-            return [mockBotChannel].find(pred);
-        };
+        const otherChannelSend = sinon.stub();
 
-        const mockGuild = { id: 'g1', channels: { cache: { find: findFn } } };
-        mockGuildsCacheValues.returns([mockGuild]);
+        mockGuildsCacheValues.returns([
+            createGuild('g1', [{ name: 'memes', send: otherChannelSend }, { name: 'bot', send: mockSend }]),
+        ]);
 
         const p = cronJob.fireOnTick();
         await clock.tickAsync(CONSTANTS.CRON.PATRIOT_ACT_DELAY_PERIOD);
         await p;
 
-        expect(call).to.equal(2);
+        sinon.assert.notCalled(otherChannelSend);
         sinon.assert.calledOnce(mockSend);
         sinon.assert.calledWithExactly(mockSend, 'o7');
         sinon.assert.calledOnce(responseWindowUtilStub.start);
@@ -95,15 +95,10 @@ describe('patriot act', () => {
         const cronJob = patriotAct(mockClient);
         const failingSend = sinon.stub().rejects(new Error('Missing Permissions'));
 
-        const createGuild = (id, send) => {
-            const channel = { type: 0, name: 'general', send };
-            return { id, channels: { cache: { find: (pred) => [channel].find(pred) } } };
-        };
-
         mockGuildsCacheValues.returns([
-            createGuild('g1', mockSend),
-            createGuild('g2', failingSend),
-            createGuild('g3', mockSend),
+            createGuild('g1', [{ name: 'general', send: mockSend }]),
+            createGuild('g2', [{ name: 'general', send: failingSend }]),
+            createGuild('g3', [{ name: 'general', send: mockSend }]),
         ]);
 
         const p = cronJob.fireOnTick();

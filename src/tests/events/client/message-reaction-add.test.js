@@ -44,6 +44,7 @@ describe('messageReactionAdd event handler', () => {
     });
 
     it('does not increment for non-salute emoji', async () => {
+        responseWindowUtilStub.isActive.returns(true);
         responseWindowUtilStub.shouldCount.returns(true);
 
         const reaction = {
