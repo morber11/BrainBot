@@ -1,27 +1,28 @@
-const sinon = require('sinon');
 const proxyquire = require('proxyquire');
+const Sequelize = require('sequelize');
 
 describe('custom-url-service', () => {
-    let CustomUrlStub;
+    let CustomUrl;
     let customUrlService;
 
-    beforeEach(() => {
-        CustomUrlStub = {
-            findAll: sinon.stub(),
-        };
+    beforeEach(async () => {
+        const database = new Sequelize({ dialect: 'sqlite', storage: ':memory:', logging: false });
+        CustomUrl = proxyquire('../../dal/models/custom-url.js', { '../database/database.js': database });
 
         customUrlService = proxyquire('../../services/custom-url-service.js', {
-            '../dal/models/custom-url.js': CustomUrlStub,
+            '../dal/models/custom-url.js': CustomUrl,
         });
+
+        await database.sync();
     });
 
-    it('returns rows for a given type', async () => {
-        const rows = [{ url: 'u' }];
-        CustomUrlStub.findAll.resolves(rows);
+    it('finds only the links of the given type', async () => {
+        await CustomUrl.create({ type: 'jimcarrey', value: '1', url: 'https://example.com/jim' });
+        await CustomUrl.create({ type: 'dysphoria', url: 'https://example.com/truth' });
 
-        const res = await customUrlService.findAllByType('meditate', ['url']);
+        const links = await customUrlService.findAllByType('jimcarrey', ['value', 'url']);
 
-        expect(CustomUrlStub.findAll).to.have.been.calledOnce;
-        expect(res).to.equal(rows);
+        expect(links).to.have.length(1);
+        expect(links[0]).to.include({ value: '1', url: 'https://example.com/jim' });
     });
 });
