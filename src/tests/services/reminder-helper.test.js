@@ -24,32 +24,31 @@ describe('reminder-helper', () => {
         expect(reminderHelper.addDuration('99999999999d', now)).to.be.null;
     });
 
-    it('parses ISO timestamps', () => {
-        const iso = '2026-05-20T10:00:00Z';
-        const result = reminderHelper.parseIso(iso);
-        expect(result).to.be.instanceOf(Date);
-        expect(result.toISOString()).to.equal('2026-05-20T10:00:00.000Z');
+    it('accepts an ISO timestamp', () => {
+        const { remindAt } = reminderHelper.createReminderSchedule({
+            timeInput: '2026-05-20T10:00:00Z',
+            now: new Date('2026-05-19T00:00:00Z'),
+            alertOffsetMinutes: 15,
+        });
+
+        expect(remindAt.toISOString()).to.equal('2026-05-20T10:00:00.000Z');
     });
 
-    it('computes contextual default before noon', () => {
-        const now = new Date('2026-05-19T08:00:00Z'); // 8:00
-        const expected = new Date(now.getTime() + 3 * 60 * 60 * 1000); // +3h => 11:00
-        const result = reminderHelper.getContextualDefaultReminderTime(now);
-        expect(result.getTime()).to.equal(expected.getTime());
-    });
+    const defaultTimes = [
+        { description: 'three hours later in the morning', now: new Date(2026, 4, 19, 8, 0), expected: new Date(2026, 4, 19, 11, 0) },
+        { description: 'no later than noon in the morning', now: new Date(2026, 4, 19, 10, 30), expected: new Date(2026, 4, 19, 12, 0) },
+        { description: 'three hours later in the afternoon', now: new Date(2026, 4, 19, 13, 0), expected: new Date(2026, 4, 19, 16, 0) },
+        { description: 'no later than 18:00 in the afternoon', now: new Date(2026, 4, 19, 16, 30), expected: new Date(2026, 4, 19, 18, 0) },
+        { description: '09:00 the next day in the evening', now: new Date(2026, 4, 19, 20, 0), expected: new Date(2026, 4, 20, 9, 0) },
+    ];
 
-    it('computes contextual default after evening', () => {
-        const now = new Date('2026-05-19T20:00:00Z'); // 20:00
-        const result = reminderHelper.getContextualDefaultReminderTime(now);
-        expect(result.getHours()).to.equal(9);
-    });
+    for (const { description, now, expected } of defaultTimes) {
+        it(`defaults to ${description} when no time is given`, () => {
+            const { remindAt } = reminderHelper.createReminderSchedule({ timeInput: null, now, alertOffsetMinutes: 15 });
 
-    it('formats reminder times into a string', () => {
-        const dt = new Date('2026-05-20T10:00:00Z');
-        const formatted = reminderHelper.formatReminderTime(dt);
-        expect(formatted).to.be.a('string');
-        expect(formatted.length).to.be.greaterThan(0);
-    });
+            expect(remindAt).to.deep.equal(expected);
+        });
+    }
 
     it('creates a reminder schedule with alert time', () => {
         const now = new Date('2026-05-19T00:00:00Z');

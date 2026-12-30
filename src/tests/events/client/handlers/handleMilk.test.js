@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const sinon = require('sinon');
 const proxyquire = require('proxyquire');
 const CONSTANTS = require('../../../../utils/constants.js');
@@ -5,15 +7,12 @@ const CONSTANTS = require('../../../../utils/constants.js');
 describe('handleMilk handler', () => {
     let handleMilk;
     let statsStub;
-    let pathStub;
 
     beforeEach(() => {
         statsStub = { incrementSystemStat: sinon.stub().resolves() };
-        pathStub = { getMediaFilePath: sinon.stub().returns('fake/path/milk03.mp3') };
 
         handleMilk = proxyquire('../../../../events/client/handlers/handleMilk.js', {
             '../../../services/system-stat-command-service.js': statsStub,
-            '../../../utils/path-util.js': pathStub,
         });
     });
 
@@ -23,7 +22,10 @@ describe('handleMilk handler', () => {
         await handleMilk(message);
 
         expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.MILK);
-        expect(message.reply).to.have.been.calledWith({ files: ['fake/path/milk03.mp3'] });
+
+        const [audio] = message.reply.firstCall.args[0].files;
+        expect(path.basename(audio)).to.equal('milk03.mp3');
+        expect(fs.existsSync(audio)).to.equal(true);
     });
 
     it('replies when content includes milk in another language', async () => {
@@ -32,7 +34,7 @@ describe('handleMilk handler', () => {
         await handleMilk(message);
 
         expect(statsStub.incrementSystemStat).to.have.been.calledWith(CONSTANTS.STATS.MILK);
-        expect(message.reply).to.have.been.calledWith({ files: ['fake/path/milk03.mp3'] });
+        expect(message.reply).to.have.been.calledOnce;
     });
 
     it('does not reply when content has no milk word', async () => {

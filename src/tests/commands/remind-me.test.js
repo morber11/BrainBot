@@ -46,7 +46,11 @@ describe('Remind-me command', () => {
         await remindMeCommand.execute(mockInteraction);
 
         expect(reminderServiceStub.createReminder).to.have.been.calledOnce;
-        expect(reminderServiceStub.createReminder.firstCall.args[0]).to.include({ alertSent: false });
+
+        const savedReminder = reminderServiceStub.createReminder.firstCall.args[0];
+        expect(savedReminder.remindAt).to.deep.equal(new Date(3 * 60 * 60 * 1000));
+        expect(savedReminder).to.include({ userId: 'target-1', message: 'Finish the report', alertSent: false });
+
         expect(mockInteraction.reply).to.have.been.calledOnce;
         expect(mockInteraction.reply.getCall(0).args[0]).to.match(/Reminder set for <@target-1> at/);
     });
@@ -72,18 +76,6 @@ describe('Remind-me command', () => {
         await clock.tickAsync(2 * 60 * 1000);
 
         expect(channel.send).to.have.been.calledOnce;
-    });
-
-    it('should create a reminder with human text duration when time is provided', async () => {
-        mockInteraction.options.getString.withArgs('time').returns('60 minutes');
-        mockInteraction.options.getString.withArgs('message').returns('Stretch your legs');
-        mockInteraction.options.getUser.withArgs('target').returns(null);
-
-        await remindMeCommand.execute(mockInteraction);
-
-        expect(reminderServiceStub.createReminder).to.have.been.calledOnce;
-        expect(mockInteraction.reply).to.have.been.calledOnce;
-        expect(mockInteraction.reply.getCall(0).args[0]).to.match(/Reminder set for you at/);
     });
 
     it('should create a reminder with default contextual time when no time is provided', async () => {

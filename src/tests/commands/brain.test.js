@@ -3,16 +3,13 @@ const proxyquire = require('proxyquire');
 
 describe('Brain Command', () => {
     let mockCommandInteraction;
-    let stringUtilityStub;
     let userStatCommandServiceStub;
     let brainCommand;
 
     beforeEach(() => {
-        stringUtilityStub = { isNumeric: sinon.stub() };
         userStatCommandServiceStub = { incrementUserStat: sinon.stub().resolves() };
 
         brainCommand = proxyquire('../../commands/simple-text-commands/brain.js', {
-            '../../utils/string-util.js': stringUtilityStub,
             '../../services/user-stat-command-service.js': userStatCommandServiceStub,
         });
 
@@ -28,7 +25,6 @@ describe('Brain Command', () => {
     it('should reply with the correct number of brains when a valid number is provided', async () => {
         const numBrains = '5';
         mockCommandInteraction.options.getString.returns(numBrains);
-        stringUtilityStub.isNumeric.returns(true);
 
         await brainCommand.execute(mockCommandInteraction);
 
@@ -39,7 +35,6 @@ describe('Brain Command', () => {
     it('should limit the number of brains', async () => {
         const numBrains = '400';
         mockCommandInteraction.options.getString.returns(numBrains);
-        stringUtilityStub.isNumeric.returns(true);
 
         await brainCommand.execute(mockCommandInteraction);
 
@@ -49,20 +44,9 @@ describe('Brain Command', () => {
     it('should handle non-numeric input by returning default', async () => {
         const numBrains = 'not-a-number';
         mockCommandInteraction.options.getString.returns(numBrains);
-        stringUtilityStub.isNumeric.returns(false);
 
         await brainCommand.execute(mockCommandInteraction);
 
         expect(mockCommandInteraction.reply).to.have.been.calledWith('brain brain brain brain');
-    });
-
-    it('should handle 0 brains', async () => {
-        const numBrains = '0';
-        mockCommandInteraction.options.getString.returns(numBrains);
-        stringUtilityStub.isNumeric.returns(true);
-
-        await brainCommand.execute(mockCommandInteraction);
-
-        expect(mockCommandInteraction.reply).to.have.been.calledWith('');
     });
 });

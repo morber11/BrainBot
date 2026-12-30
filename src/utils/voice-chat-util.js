@@ -1,8 +1,17 @@
-const { joinVoiceChannel, createAudioPlayer, createAudioResource, AudioPlayerStatus, StreamType } = require('@discordjs/voice');
+const {
+    joinVoiceChannel,
+    createAudioPlayer,
+    createAudioResource,
+    entersState,
+    AudioPlayerStatus,
+    StreamType,
+    VoiceConnectionStatus,
+} = require('@discordjs/voice');
 const { createYouTubeAudioStream } = require('../services/youtube-audio-service.js');
 const logger = require('./logger.js');
 
 const DEFAULT_IDLE_TIMEOUT_MS = parseInt(process.env.VOICE_IDLE_TIMEOUT_MS || '30000', 10);
+const RECONNECT_TIMEOUT_MS = 5000;
 const activeConnections = new Map();
 
 function isValidAudioUrl(url) {
@@ -178,6 +187,19 @@ async function startNextTrack(guildId, entry) {
     }
 }
 
+// being moved to another channel also disconnects first, so wait to see if it reconnects
+async function handleDisconnect(guildId, entry) {
+    try {
+        await Promise.race([
+            entersState(entry.connection, VoiceConnectionStatus.Signalling, RECONNECT_TIMEOUT_MS),
+            entersState(entry.connection, VoiceConnectionStatus.Connecting, RECONNECT_TIMEOUT_MS),
+        ]);
+    } catch {
+        if (isActiveVoiceEntry(guildId, entry)) {
+            cleanupVoiceConnection(guildId);
+        }
+    }
+}
 
 function createVoiceEntry(guildId, channelId, adapterCreator) {
     const connection = joinVoiceChannel({ channelId, guildId, adapterCreator });
@@ -203,6 +225,8 @@ function createVoiceEntry(guildId, channelId, adapterCreator) {
         logger.error(`Audio player error for guild ${guildId}:`, error);
         finishCurrentTrack(guildId, entry);
     });
+
+    connection.on(VoiceConnectionStatus.Disconnected, () => handleDisconnect(guildId, entry));
 
     connection.subscribe(player);
     activeConnections.set(guildId, entry);

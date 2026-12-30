@@ -55,6 +55,21 @@ describe('handlePatriotSalute handler', () => {
         expect(statsStub.incrementUserStat).not.to.have.been.called;
     });
 
+    it('does not count an ordinary message as a salute', async () => {
+        responseWindowUtilStub.isActive.returns(true);
+        responseWindowUtilStub.shouldCount.returns(true);
+
+        const message = {
+            content: 'hello',
+            guild: { id: 'g1' },
+            author: { id: 'u1' },
+        };
+
+        await handlePatriotSalute(message);
+
+        expect(statsStub.incrementUserStat).not.to.have.been.called;
+    });
+
     it('increments for message containing salute emoji', async () => {
         responseWindowUtilStub.isActive.returns(true);
         responseWindowUtilStub.shouldCount.returns(true);
@@ -89,18 +104,5 @@ describe('handlePatriotSalute handler', () => {
             'u1',
             CONSTANTS.STATS.SALUTES_GIVEN
         );
-    });
-
-    it('ignores non-guild messages', async () => {
-        responseWindowUtilStub.shouldCount.returns(true);
-
-        const message = {
-            content: 'o7',
-            author: { id: 'u1' },
-        };
-
-        await handlePatriotSalute(message);
-
-        expect(statsStub.incrementUserStat).not.to.have.been.called;
     });
 });

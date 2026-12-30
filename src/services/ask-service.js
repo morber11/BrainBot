@@ -74,5 +74,4 @@ async function forceSend(messageOrInteraction) {
 module.exports = {
     chanceToSend,
     forceSend,
-    getAskText,
 };
