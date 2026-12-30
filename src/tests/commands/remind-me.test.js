@@ -46,7 +46,11 @@ describe('Remind-me command', () => {
         await remindMeCommand.execute(mockInteraction);
 
         expect(reminderServiceStub.createReminder).to.have.been.calledOnce;
-        expect(reminderServiceStub.createReminder.firstCall.args[0]).to.include({ alertSent: false });
+
+        const savedReminder = reminderServiceStub.createReminder.firstCall.args[0];
+        expect(savedReminder.remindAt).to.deep.equal(new Date(3 * 60 * 60 * 1000));
+        expect(savedReminder).to.include({ userId: 'target-1', message: 'Finish the report', alertSent: false });
+
         expect(mockInteraction.reply).to.have.been.calledOnce;
         expect(mockInteraction.reply.getCall(0).args[0]).to.match(/Reminder set for <@target-1> at/);
     });
