@@ -1,29 +1,11 @@
 const sinon = require('sinon');
-const proxyquire = require('proxyquire');
+const magicBallCommand = require('../../commands/simple-text-commands/magic-ball.js');
+const CONSTANTS = require('../../utils/constants.js');
 
 describe('Magic Ball Command', () => {
     let mockCommandInteraction;
-    let stringUtilityStub;
-    let constantsStub;
-    let magicBallCommand;
 
     beforeEach(() => {
-        stringUtilityStub = { selectRandomFromArray: sinon.stub() };
-        constantsStub = {
-            MAGIC_BALL: {
-                RESPONSES: [
-                    'Yes, definitely',
-                    'Ask again later',
-                    'No way',
-                ],
-            },
-        };
-
-        magicBallCommand = proxyquire('../../commands/simple-text-commands/magic-ball.js', {
-            '../../utils/string-util.js': stringUtilityStub,
-            '../../utils/constants.js': constantsStub,
-        });
-
         mockCommandInteraction = {
             options: {
                 getString: sinon.stub(),
@@ -33,16 +15,16 @@ describe('Magic Ball Command', () => {
         };
     });
 
-    it('should reply with a random Magic Ball response', async () => {
+    it('should reply with one of its answers and the question', async () => {
         const question = 'Will this test work?';
-        mockCommandInteraction.options.getString.returns(question);
-        stringUtilityStub.selectRandomFromArray.returns(constantsStub.MAGIC_BALL.RESPONSES[0]);
+        mockCommandInteraction.options.getString.withArgs('question').returns(question);
+        sinon.stub(Math, 'random').returns(0);
 
         await magicBallCommand.execute(mockCommandInteraction);
 
         expect(mockCommandInteraction.deferReply).to.have.been.called;
         expect(mockCommandInteraction.editReply).to.have.been.calledWith(
-            `You have pondered the Magic 9-Ball for guidance\nYour answer is: Yes, definitely.\nYour question was: "Will this test work?"`
+            `You have pondered the Magic 9-Ball for guidance\nYour answer is: ${CONSTANTS.MAGIC_BALL.RESPONSES[0]}.\nYour question was: "Will this test work?"`
         );
     });
 });

@@ -4,16 +4,13 @@ const proxyquire = require('proxyquire');
 describe('Jim Carrey Command', () => {
     let mockCommandInteraction;
     let CustomUrlStub;
-    let stringUtilityStub;
     let jimCarreyCommand;
 
     beforeEach(() => {
         CustomUrlStub = { findAllByType: sinon.stub() };
-        stringUtilityStub = { selectRandomFromArray: sinon.stub() };
 
         jimCarreyCommand = proxyquire('../../commands/simple-text-commands/jimcarrey.js', {
             '../../services/custom-url-service.js': CustomUrlStub,
-            '../../utils/string-util.js': stringUtilityStub,
         });
 
         mockCommandInteraction = {
@@ -27,8 +24,8 @@ describe('Jim Carrey Command', () => {
             { value: '123', url: 'https://www.w3schools.com/js/jc.jpg' },
             { value: '456', url: 'https://www.w3schools.com/js/not-jc.jpg' },
         ];
-        CustomUrlStub.findAllByType.resolves(urls);
-        stringUtilityStub.selectRandomFromArray.returns(urls[0]);
+        CustomUrlStub.findAllByType.withArgs('jimcarrey').resolves(urls);
+        sinon.stub(Math, 'random').returns(0);
 
         await jimCarreyCommand.execute(mockCommandInteraction);
 
